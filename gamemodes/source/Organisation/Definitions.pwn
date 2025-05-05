@@ -1,0 +1,92 @@
+/*---------------------------------------------------------------------------------------------
+ *  File: Organisation/Definitions.pwn
+ *  Created at: 01/03/2025 16:35
+ *
+ *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
+ *  All rights reserved.
+ *
+ *  Unauthorized copying of this file, via any medium, is strictly prohibited.
+ *  Proprietary and confidential. Any use of this file requires permission from the authors.
+ *--------------------------------------------------------------------------------------------*/
+
+#define kOrganisation_MaxLevels         5
+#define kOrganisation_MaxMembers        50
+#define kOrganisation_MaxCount          64
+#define kOrganisation_MaxNameLen        24
+#define kOrganisation_InvalidID         -1
+#define kOrganisation_InvalidLevelID    -1
+
+enum (<<= 1) {
+    kOrganisationLevelFlag_Invite = 1,
+    kOrganisationLevelFlag_Remove,
+    kOrganisationLevelFlag_Promote,
+    kOrganisationLevelFlag_AddItemToChest,
+    kOrganisationLevelFlag_RemoveItemFromChest,
+
+    kOrganisationLevelFlag_RepairSafe = 1 << 10,
+}
+
+enum {
+    kOrganisationKind_Police,
+    kOrganisationKind_Tactical,
+    kOrganisationKind_Operational,
+
+    kOrganisationKind_Mafia,
+    kOrganisationKind_Faction,
+    kOrganisationKind_Gang,
+}
+
+// Mfg -> Manufacture
+
+enum (<<= 1) {
+    kOrganisationTask_MfgWeapons = 1,
+    kOrganisationTask_MfgAmmo,
+    kOrganisationTask_MfgBulletproof,
+    kOrganisationTask_MfgLockpick,
+    kOrganisationTask_MfgDrugs,
+}
+
+#define OrganisationKind_IsCriminal(%0) ((%0) >= kOrganisationKind_Mafia)
+
+enum sOrganisationLevel {
+    sOrganisationLevel_Name[12 + 1],
+    sOrganisationLevel_Flags,
+}
+
+enum sOrganisation {
+    bool:sOrganisation_IsActive,
+
+    sOrganisation_Name[kOrganisation_MaxNameLen + 1],
+    sOrganisation_OwnerName[MAX_PLAYER_NAME + 1],
+    sOrganisation_OwnerDBID,
+    sOrganisation_OnlineMembers[kOrganisation_MaxMembers],
+    sOrganisation_OnlineMembersCount,
+    sOrganisation_MembersCount,
+    sOrganisation_MaxMembersCount,
+    sOrganisation_Colour,
+    sOrganisation_Warnings,
+    sOrganisation_Money,
+    sOrganisation_Price,
+    Timestamp:sOrganisation_CreationTs,
+    Timestamp:sOrganisation_ExpireTs,
+    Days:sOrganisation_ExpireDuration,
+    sOrganisation_Kind,
+    sOrganisation_Tasks,
+    Float:sOrganisation_MenuLocation[3],
+    Float:sOrganisation_SpawnLocation[4],
+    Float:sOrganisation_TableLocation[4],
+    sOrganisation_ChestID,
+
+    sOrganisation_MenuPickup,
+    sOrganisation_MenuTextLabel,
+    sOrganisation_TableObjs[37],
+    sOrganisation_TableLabel,
+}
+
+new gOrganisations[kOrganisation_MaxCount][sOrganisation];
+new gOrganisationsLevels[kOrganisation_MaxCount][kOrganisation_MaxLevels][sOrganisationLevel];
+
+new Pool:gOrganisationsPool<kOrganisation_MaxCount>;
+
+new gCriminalOrgsListDialogBody[512];
+new gNonCriminalOrgsListDialogBody[512];

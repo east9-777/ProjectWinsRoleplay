@@ -1,0 +1,84 @@
+{
+    "version": "2.0.0",
+    "linux": {
+        "options": {
+          "env": {
+              "LD_LIBRARY_PATH": "${workspaceRoot}/bin"
+          }
+        }
+    },
+    "tasks": [
+        {
+            "label": "Compilar para teste",
+            "type": "shell",
+            "windows": {
+                "command": "${workspaceRoot}/bin/pawncc.exe",
+                "args": [
+                    "--%",
+                    "-Dgamemodes",
+                    "-ithird-party",
+                    "-ithird-party/omp",
+                    "-;+", "-(+", "-d3",
+                    "Main.pwn"
+                ]
+            },
+            "linux": {
+                "command": "${workspaceRoot}/bin/pawncc",
+                "args": [
+                    "-Dgamemodes",
+                    "-ithird-party",
+                    "-ithird-party/omp",
+                    "-Z+", "-';+'", "-'(+'", "-d3",
+                    "Main.pwn"
+                ],
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "isBackground": false,
+            "presentation": {
+                "panel": "dedicated"
+            },
+            "problemMatcher": "$pawncc"
+        },
+        {
+            "label": "Compilar para lançamento",
+            "type": "shell",
+            "windows": {
+                "command": "${workspaceRoot}/bin/pawncc.exe",
+                "args": [
+                    "--%",
+                    "-Dgamemodes",
+                    "-isubprojects",
+                    "-ithird-party",
+                    "-ithird-party/omp",
+                    "-;+", "-(+", "-d0", "-E+", "-v2",
+                    "FINAL=1",
+                    "Main.pwn"
+                ]
+            },
+            "linux": {
+                "command": "${workspaceRoot}/bin/pawncc",
+                "args": [
+                    "-Dgamemodes",
+                    "-isubprojects",
+                    "-ithird-party",
+                    "-ithird-party/omp",
+                    "-Z+", "-';+'", "-'(+'", "-d0", "-E+", "-v2",
+                    "FINAL=1",
+                    "Main.pwn"
+                ],
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "isBackground": false,
+            "presentation": {
+                "panel": "dedicated"
+            },
+            "problemMatcher": "$pawncc"
+        }
+    ]
+}

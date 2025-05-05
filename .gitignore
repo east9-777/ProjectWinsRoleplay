@@ -1,0 +1,16 @@
+/filterscripts/YSI/
+/scriptfiles/YSI/
+/scriptfiles/Inventories/
+/logs/
+/components/*.cfg
+/tmp
+
+/svlog.txt
+/server_log.txt
+/log.txt
+/mysql.ini
+/config.json
+/bans.json
+
+*.amx
+*.pdb
