@@ -131,6 +131,8 @@ PUBLIC:Character_OnCharLoaded(playerid, charDBID) {
     cache_get_value_int(0, "VehicleCount", gPlayers[playerid][sPlayer_VehicleCount]);
     cache_get_value_int(0, "OrgID", gPlayers[playerid][sPlayer_OrgID]);
     cache_get_value_int(0, "OrgLevel", gPlayers[playerid][sPlayer_OrgLevel]);
+    cache_get_value_int(0, "HasRG", gPlayers[playerid][sPlayer_HasRG]);
+    cache_get_value_int(0, "HasCNH", gPlayers[playerid][sPlayer_HasCNH]);
     cache_get_value(0, "Tag", gPlayers[playerid][sPlayer_CustomTagText]);
 
     gPlayers[playerid][sPlayer_VehiclesSpawnedCount] = 0;

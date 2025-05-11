@@ -1,9 +1,3 @@
-/*     _____  _____ ___  ___    ______   ___   _____  _   _  _   _  _____   ___      */
-/*    /  ___||  ___||  \/  |    | ___ \ / _ \ |  __ \| | | || \ | |/  __ \ / _ \     */
-/*    \ `--. | |__  | .  . |    | |_/ // /_\ \| |  \/| | | ||  \| || /  \// /_\ \    */
-/*     `--. \|  __| | |\/| |    | ___ \|  _  || | __ | | | || . ` || |    |  _  |    */
-/*    /\__/ /| |___ | |  | |    | |_/ /| | | || |_\ \| |_| || |\  || \__/\| | | |    */
-/*    \____/ \____/ \_|  |_/    \____/ \_| |_/ \____/ \___/ \_| \_/ \____/\_| |_/    */
 
 #define NO_TAGS
 #define STREAMER_REMOVE_TEXT3D_TAG
@@ -23,7 +17,7 @@
 #include <mapandreas>
 #include <chrono>
 
-// Non-plugins headers.
+// Non-plugins headers.B
 #include <DialogPlus>
 #include <discord-cmd>
 #include <VehiclePartPosition>

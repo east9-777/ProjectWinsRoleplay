@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS `Characters` (
     `VehicleCount` INTEGER DEFAULT 0,
     `OrgID` INTEGER DEFAULT -1,
     `OrgLevel` INTEGER DEFAULT -1,
+    `HasCNH` INTEGER DEFAULT 0,
+    `HasRG` INTEGER DEFAULT 0,
     `Msg` VARCHAR(132) DEFAULT "",
     `Tag` VARCHAR(24) DEFAULT ""
 );

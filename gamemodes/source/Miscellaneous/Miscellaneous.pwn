@@ -87,9 +87,9 @@ stock GetSpeedInKMsPerHour(Float:velX, Float:velY, Float:velZ) {
 }
 
 stock SetVehicleEngineState(vehicleid, bool:isOn) {
-    new bool:engine, bool:lights, bool:alarm, bool:doors, bool:bonnet, bool:boot, bool:objective;
-    GetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
-    SetVehicleParamsEx(vehicleid, isOn, lights, alarm, doors, bonnet, boot, objective);
+    new bool:engine_, bool:lights_, bool:alarm_, bool:doors_, bool:bonnet_, bool:boot_, bool:objective_;
+    GetVehicleParamsEx(vehicleid, engine_, lights_, alarm_, doors_, bonnet_, boot_, objective_);
+    SetVehicleParamsEx(vehicleid, isOn, lights_, alarm_, doors_, bonnet_, boot_, objective_);
 }
 
 stock IsValidName(const name[]) {

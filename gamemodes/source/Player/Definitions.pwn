@@ -67,6 +67,8 @@ enum sPlayer {
     sPlayer_OrgID,
     sPlayer_OrgLevel,
     sPlayer_NameLabel,
+    sPlayer_HasRG,
+    sPlayer_HasCNH,
     sPlayer_TagLabel,
     ePlayerTagID:sPlayer_CurTagID,
     sPlayer_CustomTagText[24 + 1],
