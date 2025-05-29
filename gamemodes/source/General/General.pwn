@@ -27,4 +27,5 @@
 #include "source/General/Crackhead.pwn"
 #include "source/General/LockpickArmourMaterialRoute.pwn"
 #include "source/General/CityHall.pwn"
+#include "source/General/Agency.pwn"
 // #include "source/General/TrafficLight.pwn"

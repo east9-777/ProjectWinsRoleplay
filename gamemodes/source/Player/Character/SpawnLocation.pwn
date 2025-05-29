@@ -48,7 +48,7 @@ static SetupSlotsForPlayer(playerid) {
     new slotID;
 
     CreateSlot(playerid, slotID++, 0, "Ultima_Localizacao", "HUD:radar_saveGame");
-    CreateSlot(playerid, slotID++, 1, "Lobby", "HUD:radar_WOOZIE");
+    CreateSlot(playerid, slotID++, 1, "Spawn_Los_Santos", "HUD:radar_WOOZIE");
 
     if (gPlayers[playerid][sPlayer_HouseID] != kHouse_InvalidID)
         CreateSlot(playerid, slotID++, 2, "Casa", "HUD:radar_propertyR");
