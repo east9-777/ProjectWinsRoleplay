@@ -69,7 +69,7 @@ ItemMisc_Use(playerid, slotID, itemID, amount) {
     switch (itemID) {
         case kItemMisc_Dynamite: {
             CarryItem_Set(playerid, slotID, amount);
-            Inventory_Close(playerid);
+            Inventory_Close(playerid, false);
             return 0;
         }
 
@@ -94,7 +94,7 @@ ItemMisc_Use(playerid, slotID, itemID, amount) {
                 return 0;
             }
 
-            Inventory_Close(playerid);
+            Inventory_Close(playerid, false);
             SetPVarInt(playerid, "LdrMyA", amount);
             GenericProgressBar_Create(playerid, "Lavando dinheiro...", 10000, __addressof(LaunderMoney), slotID);
 
@@ -103,7 +103,7 @@ ItemMisc_Use(playerid, slotID, itemID, amount) {
 
         case kItemMisc_JetPack: {
             SetPlayerSpecialAction(playerid, SPECIAL_ACTION_USEJETPACK);
-            Inventory_Close(playerid);
+            Inventory_Close(playerid, false);
             return 0;
         }
 
@@ -119,7 +119,7 @@ ItemMisc_Use(playerid, slotID, itemID, amount) {
             }
 
             MarijuanaBud_Plant(playerid, amount);
-            Inventory_Close(playerid);
+            Inventory_Close(playerid, false);
 
             return amount;
         }

@@ -25,15 +25,15 @@ hook OnDatabaseLoaded() {
 }
 
 static CreateEntities(houseID, const ownerName[]) {
-    new interiorID = gHouses[houseID][sHouseData_InteriorID];
-    new Float:x = gHouses[houseID][sHouseData_PosX];
-    new Float:y = gHouses[houseID][sHouseData_PosY];
-    new Float:z = gHouses[houseID][sHouseData_PosZ];
+    new interiorID = gHouses[houseID][sHouse_InteriorID];
+    new Float:x = gHouses[houseID][sHouse_PosX];
+    new Float:y = gHouses[houseID][sHouse_PosY];
+    new Float:z = gHouses[houseID][sHouse_PosZ];
 
-    gHouses[houseID][sHouseData_Pickup] = CreateDynamicPickup(
-        gHouses[houseID][sHouseData_CharacterDBID] ? 19522 : 1273, 1, x, y, z, 0);
+    gHouses[houseID][sHouse_Pickup] = CreateDynamicPickup(
+        gHouses[houseID][sHouse_CharacterDBID] ? 19522 : 1273, 1, x, y, z, 0);
 
-    gHouses[houseID][sHouseData_LeaveArea] = CreateDynamicCircle(
+    gHouses[houseID][sHouse_LeaveArea] = CreateDynamicCircle(
         kHouse_Interiors[interiorID][sHouseInterior_PosX],
         kHouse_Interiors[interiorID][sHouseInterior_PosY],
         0.0,
@@ -46,21 +46,21 @@ static CreateEntities(houseID, const ownerName[]) {
         "ID: %d\nDono Atual: %s\nPreço: R$ %s\n%s",
         houseID,
         ownerName,
-        FormatNumberWithDots(gHouses[houseID][sHouseData_Price]),
-        gHouses[houseID][sHouseData_CharacterDBID] ? "" : "{09FF00}Vende-se"
+        FormatNumberWithDots(gHouses[houseID][sHouse_Price]),
+        gHouses[houseID][sHouse_CharacterDBID] ? "" : "{09FF00}Vende-se"
     );
 
-    gHouses[houseID][sHouseData_TextLabel] = CreateDynamic3DTextLabel(
+    gHouses[houseID][sHouse_TextLabel] = CreateDynamic3DTextLabel(
         gHugeBuffer, -1, x, y, z, 5.0, .worldid = 0);
 
-    Interactable_Register(__addressof(House_OnPlayerApproachIntbl), STREAMER_TYPE_3D_TEXT_LABEL, gHouses[houseID][sHouseData_TextLabel], houseID);
-    Interactable_Register(__addressof(House_OnPlayerApproachIntbl), STREAMER_TYPE_AREA, gHouses[houseID][sHouseData_LeaveArea], houseID);
+    Interactable_Register(__addressof(House_OnPlayerApproachIntbl), STREAMER_TYPE_3D_TEXT_LABEL, gHouses[houseID][sHouse_TextLabel], houseID);
+    Interactable_Register(__addressof(House_OnPlayerApproachIntbl), STREAMER_TYPE_AREA, gHouses[houseID][sHouse_LeaveArea], houseID);
 }
 
 static DestroyEntities(houseID) {
-    DestroyDynamicPickup(gHouses[houseID][sHouseData_Pickup]);
-    DestroyDynamicArea(gHouses[houseID][sHouseData_LeaveArea]);
-    DestroyDynamic3DTextLabel(gHouses[houseID][sHouseData_TextLabel]);
+    DestroyDynamicPickup(gHouses[houseID][sHouse_Pickup]);
+    DestroyDynamicArea(gHouses[houseID][sHouse_LeaveArea]);
+    DestroyDynamic3DTextLabel(gHouses[houseID][sHouse_TextLabel]);
 }
 
 static LoadFragmentFromDB(startID, endID) {
@@ -82,17 +82,17 @@ static LoadFragmentFromDB(startID, endID) {
 
         Pool_Alloc(gHousesPool, houseID);
 
-        gHouses[houseID][sHouseData_Exists] = true;
+        gHouses[houseID][sHouse_Exists] = true;
 
-        cache_get_value_int(i, "CharOwner", gHouses[houseID][sHouseData_CharacterDBID]);
-        cache_get_value_int(i, "IsLocked", _:gHouses[houseID][sHouseData_IsLocked]);
-        cache_get_value_int(i, "Interior", _:gHouses[houseID][sHouseData_InteriorID]);
-        cache_get_value_int(i, "Price", _:gHouses[houseID][sHouseData_Price]);
-        cache_get_value_float(i, "PosX", gHouses[houseID][sHouseData_PosX]);
-        cache_get_value_float(i, "PosY", gHouses[houseID][sHouseData_PosY]);
-        cache_get_value_float(i, "PosZ", gHouses[houseID][sHouseData_PosZ]);
+        cache_get_value_int(i, "CharOwner", gHouses[houseID][sHouse_CharacterDBID]);
+        cache_get_value_int(i, "IsLocked", _:gHouses[houseID][sHouse_IsLocked]);
+        cache_get_value_int(i, "Interior", _:gHouses[houseID][sHouse_InteriorID]);
+        cache_get_value_int(i, "Price", _:gHouses[houseID][sHouse_Price]);
+        cache_get_value_float(i, "PosX", gHouses[houseID][sHouse_PosX]);
+        cache_get_value_float(i, "PosY", gHouses[houseID][sHouse_PosY]);
+        cache_get_value_float(i, "PosZ", gHouses[houseID][sHouse_PosZ]);
 
-        if (gHouses[houseID][sHouseData_CharacterDBID] != kCharacter_InvalidDBID)
+        if (gHouses[houseID][sHouse_CharacterDBID] != kCharacter_InvalidDBID)
             cache_get_value(i, "OwnerName", gHugeBuffer);
         else
             strcopy(gHugeBuffer, "Ninguem");
@@ -113,14 +113,14 @@ House_Create(interiorID, price, Float:x, Float:y, Float:z) {
         return kHouse_InvalidID;
 
     // Initialise the fields.
-    gHouses[houseID][sHouseData_Exists] = true;
-    gHouses[houseID][sHouseData_CharacterDBID] = kCharacter_InvalidDBID;
-    gHouses[houseID][sHouseData_IsLocked] = true;
-    gHouses[houseID][sHouseData_InteriorID] = interiorID;
-    gHouses[houseID][sHouseData_Price] = price;
-    gHouses[houseID][sHouseData_PosX] = x;
-    gHouses[houseID][sHouseData_PosY] = y;
-    gHouses[houseID][sHouseData_PosZ] = z;
+    gHouses[houseID][sHouse_Exists] = true;
+    gHouses[houseID][sHouse_CharacterDBID] = kCharacter_InvalidDBID;
+    gHouses[houseID][sHouse_IsLocked] = true;
+    gHouses[houseID][sHouse_InteriorID] = interiorID;
+    gHouses[houseID][sHouse_Price] = price;
+    gHouses[houseID][sHouse_PosX] = x;
+    gHouses[houseID][sHouse_PosY] = y;
+    gHouses[houseID][sHouse_PosZ] = z;
 
     // Create the pickups, text labels, etc.
     CreateEntities(houseID, "Ninguem");
@@ -160,7 +160,7 @@ House_Destroy(houseID) {
 }
 
 House_SetOwner(houseID, playerid) {
-    gHouses[houseID][sHouseData_CharacterDBID] = gPlayers[playerid][sPlayer_CharDBID];
+    gHouses[houseID][sHouse_CharacterDBID] = gPlayers[playerid][sPlayer_CharDBID];
 
     // Update the entities.
     DestroyEntities(houseID);
@@ -175,7 +175,7 @@ House_SetOwner(houseID, playerid) {
             "`CharOwner`=%d "     \
         "WHERE `ID`=%d;`",
 
-        gHouses[houseID][sHouseData_CharacterDBID],
+        gHouses[houseID][sHouse_CharacterDBID],
         houseID
     );
 
@@ -197,12 +197,12 @@ House_SetOwner(houseID, playerid) {
 //             "`PosZ`=%f "          \
 //         "WHERE `ID`=%d;`",
 
-//         gHouses[houseID][sHouseData_CharacterDBID],
-//         _:gHouses[houseID][sHouseData_IsLocked],
-//         gHouses[houseID][sHouseData_InteriorID],
-//         gHouses[houseID][sHouseData_PosX],
-//         gHouses[houseID][sHouseData_PosY],
-//         gHouses[houseID][sHouseData_PosZ],
+//         gHouses[houseID][sHouse_CharacterDBID],
+//         _:gHouses[houseID][sHouse_IsLocked],
+//         gHouses[houseID][sHouse_InteriorID],
+//         gHouses[houseID][sHouse_PosX],
+//         gHouses[houseID][sHouse_PosY],
+//         gHouses[houseID][sHouse_PosZ],
 //         houseID
 //     );
 
@@ -210,7 +210,7 @@ House_SetOwner(houseID, playerid) {
 // }
 
 PutPlayerInHouse(playerid, houseID) {
-    new interiorID = gHouses[houseID][sHouseData_InteriorID];
+    new interiorID = gHouses[houseID][sHouse_InteriorID];
 
     SetPlayerVirtualWorld(playerid, World_GetIDForHouse(houseID));
 
@@ -240,9 +240,9 @@ RemovePlayerFromHouse(playerid) {
 
     SetPlayerPos(
         playerid,
-        gHouses[houseID][sHouseData_PosX],
-        gHouses[houseID][sHouseData_PosY],
-        gHouses[houseID][sHouseData_PosZ]
+        gHouses[houseID][sHouse_PosX],
+        gHouses[houseID][sHouse_PosY],
+        gHouses[houseID][sHouse_PosZ]
     );
 
     return 1;
@@ -254,7 +254,7 @@ stock GetRandomHouse() {
 
     new houseID = random(gHousesLargerID + 1);
 
-    while(!gHouses[houseID][sHouseData_Exists])
+    while(!gHouses[houseID][sHouse_Exists])
         houseID = random(gHousesLargerID + 1);
 
     return houseID;

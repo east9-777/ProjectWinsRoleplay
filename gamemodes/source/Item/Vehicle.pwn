@@ -28,7 +28,7 @@ ItemVehicle_Use(playerid, slotID, itemID, amount) {
     new vehicleid = Vehicle_CreateTemp(itemID, x, y, z, rotZ, random(255), random(255), playerid, kVehicleFlag_DestroyOnExit);
     PutPlayerInVehicle(playerid, vehicleid, 0);
 
-    Inventory_Close(playerid);
+    Inventory_Close(playerid, false);
 
     return 0;
 }

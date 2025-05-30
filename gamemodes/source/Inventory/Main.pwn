@@ -64,7 +64,7 @@ hook OnPlayerKeyStateChange(playerid, newkeys, oldkeys) {
 
 hook OnPlayerCharUnloaded(playerid) {
     if (Inventory_IsOpen(playerid))
-        Inventory_Close(playerid);
+        Inventory_Close(playerid, true);
 
     return 1;
 }
@@ -233,6 +233,14 @@ stock Inventory_IsOpen(playerid) {
 }
 
 stock Inventory_Open(playerid) {
+    {
+        new Float:x, Float:y, Float:z;
+        GetPlayerPos(playerid, x, y, z);
+
+        format(gHugeBuffer, kHugeBufferLength, "* %s abriu o inventário.", gPlayers[playerid][sPlayer_CharName]);
+        Chat_SendLocal(COLOUR_WINS, gHugeBuffer, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));
+    }
+
     PlayerHud_Hide(playerid);
 
     // Avoid possible player errors.
@@ -247,13 +255,21 @@ stock Inventory_Open(playerid) {
     SelectTextDraw(playerid, 0x0E73FE99);
 }
 
-PUBLIC:Inventory_Close(playerid) {
+PUBLIC:Inventory_Close(playerid, bool:silence) {
     CancelSelectTextDraw(playerid);
 
     for (new i; i < sizeof gPTDs[]; ++i)
         PlayerTextDrawHide(playerid, gPTDs[playerid][i]);
 
     PlayerHud_Show(playerid);
+
+    if (!silence) {
+        new Float:x, Float:y, Float:z;
+        GetPlayerPos(playerid, x, y, z);
+
+        format(gHugeBuffer, kHugeBufferLength, "* %s fechou o inventário.", gPlayers[playerid][sPlayer_CharName]);
+        Chat_SendLocal(COLOUR_WINS, gHugeBuffer, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));
+    }
 }
 
 stock Inventory_GetFreeSlot(playerid) {
@@ -644,7 +660,7 @@ static UpdateSelectedSlotInfo(playerid, item, amount) {
 
 hook OnCancelDynamicTextDraw(playerid) {
     if (Inventory_IsOpen(playerid))
-        Inventory_Close(playerid);
+        Inventory_Close(playerid, false);
 
     return 1;
 }
@@ -1936,7 +1952,7 @@ static CreateTDs(playerid) {
     PlayerTextDrawFont(playerid, gPTDs[playerid][115], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPTDs[playerid][115], true);
     PlayerTextDrawSetSelectable(playerid, gPTDs[playerid][115], true);
-    PlayerTextDrawSetClick(playerid, gPTDs[playerid][115], "Inventory_Close");
+    PlayerTextDrawSetClick(playerid, gPTDs[playerid][115], "Inventory_Close", "i", false);
 
     /* ---------------------------------------------------------------- */
     /* ---------------------------------------------------------------- */

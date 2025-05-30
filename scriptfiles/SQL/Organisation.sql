@@ -1,7 +1,12 @@
 /*---------------------------------------------------------------------------------------------
- *  Copyright (c) Aedrix Group. All rights reserved.
+ *  File: SQL/Organisation.sql
+ *  Created at: 07/05/2025 20:47
  *
- *  Author: Maicol Castro <maicolcastro.abc@gmail.com>.
+ *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
+ *  All rights reserved.
+ *
+ *  Unauthorized copying of this file, via any medium, is strictly prohibited.
+ *  Proprietary and confidential. Any use of this file requires permission from the authors.
  *--------------------------------------------------------------------------------------------*/
 
 CREATE TABLE IF NOT EXISTS `Orgs` (

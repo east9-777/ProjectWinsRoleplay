@@ -62,7 +62,7 @@ hook OnPlayerCharLoaded(playerid) {
 
     if (gPDamageLabel[playerid] == INVALID_STREAMER_ID) {
         gPDamageLabel[playerid] = CreateDynamic3DTextLabel(
-            "", COLOUR_WHITE, 0.0, 0.0, -0.5, 100.0, .playerid = playerid);
+            "", COLOUR_WHITE, 0.0, 0.0, -0.5, 100.0, .playerid = playerid, .testlos = true);
     }
 
     return 1;
