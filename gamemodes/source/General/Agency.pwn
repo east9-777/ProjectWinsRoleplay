@@ -1,8 +1,14 @@
 /*---------------------------------------------------------------------------------------------
- *  Copyright (c) Aedrix Group. All rights reserved.
+ *  File: General/Agency.pwn
+ *  Created at: 01/06/2025 19:14
  *
- *  Author: Maicol Castro <maicolcastro.abc@gmail.com>.
+ *  Code Copyright © Switch Developer <fabriciozack344@gmail.com>.
+ *  All rights reserved.
+ *
+ *  Unauthorized copying of this file, via any medium, is strictly prohibited.
+ *  Proprietary and confidential. Any use of this file requires permission from the authors.
  *--------------------------------------------------------------------------------------------*/
+
 #include <YSI\YSI_Coding\y_hooks>
 
 
