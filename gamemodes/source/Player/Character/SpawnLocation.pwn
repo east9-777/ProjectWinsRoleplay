@@ -278,8 +278,8 @@ PUBLIC:SpawnLocationSelect(playerid, slotID, locationID) {
 
             SetWaypointPos(
                 playerid,
-                gHouses[houseID][sHouseData_PosX],
-                gHouses[houseID][sHouseData_PosY]
+                gHouses[houseID][sHouse_PosX],
+                gHouses[houseID][sHouse_PosY]
             );
         }
 

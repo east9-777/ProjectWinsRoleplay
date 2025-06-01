@@ -14,7 +14,7 @@
 /* -------------------------------------------------------------------------------- */
 
 static enum sTagClass {
-    sTagClass_VfnSetToPlayer[31 + 1],
+    sTagClass_VFnSetToPlayer[31 + 1],
     sTagClass_Priority,
 }
 
@@ -41,7 +41,7 @@ static Tag_SetToPlayer(ePlayerTagID:tagID, playerid) {
     gPlayers[playerid][sPlayer_CurTagID] = tagID;
 
     // TODO: Explain why.
-    return CallLocalFunction(kTagClasses[tagID][sTagClass_VfnSetToPlayer], "i", playerid);
+    return CallLocalFunction(kTagClasses[tagID][sTagClass_VFnSetToPlayer], "i", playerid);
 }
 
 /* -------------------------------------------------------------------------------- */

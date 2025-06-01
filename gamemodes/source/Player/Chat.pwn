@@ -11,6 +11,24 @@
 
 #include <YSI\YSI_Coding\y_hooks>
 
+stock Chat_SendLocal(colour, const msg[], Float:x, Float:y, Float:z, virtualWorld, interior) {
+    foreach (new i : Player) {
+        // if (gPlayers[playerid][sPlayer_CharDBID] == kCharacter_InvalidDBID)
+        //     continue;
+
+        if (GetPlayerDistanceFromPoint(i, x, y, z) > 30.0)
+            continue;
+
+        if (GetPlayerVirtualWorld(i) != virtualWorld)
+            continue;
+
+        if (GetPlayerInterior(i) != interior)
+            continue;
+
+        SendClientMessage(i, colour, msg);
+    }
+}
+
 hook OnPlayerConnect(playerid) {
     gPlayers[playerid][sPlayer_IsSilenced] = true;
 
@@ -42,22 +60,7 @@ hook OnPlayerText(playerid, text[]) {
 
     static buf[144 + 1];
     format(buf, sizeof buf, "[Local] {FFFFFF}%s(%d) diz: {B1B1B1}%s", gPlayers[playerid][sPlayer_CharName], playerid, text);
-
-    new vw = GetPlayerVirtualWorld(playerid);
-    new interior = GetPlayerInterior(playerid);
-
-    foreach (new i : Player) {
-        if (GetPlayerDistanceFromPoint(i, x, y, z) > 30.0)
-            continue;
-
-        if (vw != GetPlayerVirtualWorld(i))
-            continue;
-
-        if (interior != GetPlayerInterior(i))
-            continue;
-
-        SendClientMessage(i, COLOUR_WINS, buf);
-    }
+    Chat_SendLocal(COLOUR_WINS, buf, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));
 
     SetPlayerChatBubble(playerid, text, COLOUR_WHITE, 30.0, 5000);
 

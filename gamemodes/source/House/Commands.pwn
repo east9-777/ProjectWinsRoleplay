@@ -39,7 +39,7 @@ CMD:delcasa(playerid, params[]) {
     if (sscanf(params, "i", houseID))
         return SendClientMessage(playerid, COLOUR_ERROR, "Use: /delcasa [ID]");
 
-    if (houseID < 0 || houseID >= kHouse_Max || !gHouses[houseID][sHouseData_Exists])
+    if (houseID < 0 || houseID >= kHouse_Max || !gHouses[houseID][sHouse_Exists])
         return Notification_Show(playerid, eNotificationKind_Error, "ID INVALIDO");
 
     House_Destroy(houseID);

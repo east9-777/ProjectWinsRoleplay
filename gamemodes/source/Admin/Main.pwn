@@ -11,6 +11,8 @@
 
 #include <YSI\YSI_Coding\y_hooks>
 
+static gPHaloSlot[MAX_PLAYERS];
+
 Admin_GetLevelName(level) {
     static const NAMES[][16] = {
         "Civil",
@@ -45,6 +47,12 @@ hook OnPlayerConnect(playerid) {
     return 1;
 }
 
+hook OnPlayerCharLoaded(playerid) {
+    gPHaloSlot[playerid] = -1;
+
+    return 1;
+}
+
 hook OnPlayerCharUnloaded(playerid) {
     if (gPlayers[playerid][sPlayer_IsInAdminMode])
         Admin_StopToWork(playerid);
@@ -61,8 +69,10 @@ PUBLIC:PlayerTag_Admin(playerid)  {
 }
 
 Admin_StartToWork(playerid) {
-    // Add a halo.
-    SetPlayerAttachedObject(playerid, 9, 2992, 2, 0.225, 0.0, 0.02, 0.0, 90.0, 0.0, 1.5, 1.5, 0.0);
+    gPHaloSlot[playerid] = PlayerAccesory_GetFreeSlot(playerid);
+
+    if (gPHaloSlot[playerid] != -1)
+        SetPlayerAttachedObject(playerid, gPHaloSlot[playerid], 2992, 2, 0.225, 0.0, 0.02, 0.0, 90.0, 0.0, 1.5, 1.5, 0.0);
 
     // Change the tag to the admin level name.
     PlayerTag_Push(playerid, ePlayerTagID_Admin);
@@ -84,7 +94,11 @@ Admin_StopToWork(playerid) {
 
     SetPlayerHealth(playerid, 100.0);
     SetPlayerArmour(playerid, 0.0);
-    RemovePlayerAttachedObject(playerid, 9);
+
+    if (gPHaloSlot[playerid] != -1) {
+        PlayerAccesory_ReleaseSlot(playerid, gPHaloSlot[playerid]);
+        gPHaloSlot[playerid] = -1;
+    }
 
     gPlayers[playerid][sPlayer_IsInAdminMode] = false;
 }

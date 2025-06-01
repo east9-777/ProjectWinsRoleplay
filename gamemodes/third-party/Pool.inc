@@ -1,6 +1,10 @@
-/*-----------------------------------------------------*
- *  Copyright (c) Maicol Castro. All rights reserved.  *
- *-----------------------------------------------------*/
+/*-------------------------------------------------------- ---*
+ * Copyright (c) Maicol Castro <maicolcastro.abc@gmail.com>.  *
+ * Do not remove this comment. Respect the work of others.    *
+ *                                                            *
+ * Distributed under the BSD 3-Clause License.                *
+ * See https://opensource.org/license/bsd-3-clause.           *
+ *------------------------------------------------------------*/
 
 #if defined _INC_Pool
     #endinput
@@ -36,6 +40,14 @@ stock Pool_Init(data[], size = sizeof data) {
 
     Pool_Head0(data) = 0;
     Pool_Tail0(data) = numElements - 1;
+
+    Pool_Head1(data) = POOL_INVALID_VAL;
+    Pool_Tail1(data) = POOL_INVALID_VAL;
+}
+
+stock Pool_Release(data[]) {
+    Pool_Head0(data) = POOL_INVALID_VAL;
+    Pool_Tail0(data) = POOL_INVALID_VAL;
 
     Pool_Head1(data) = POOL_INVALID_VAL;
     Pool_Tail1(data) = POOL_INVALID_VAL;

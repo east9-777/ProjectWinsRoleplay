@@ -39,12 +39,20 @@ ItemFood_Use(playerid, slotID, itemID, amount) {
     new energyValue = kFoods[itemID][sFood_EnergyValue] * amount;
 
     if (kFoods[itemID][sFood_IsDrink]) {
+        if (gPlayers[playerid][sPlayer_Thirst] + energyValue >= 100) {
+            Notification_Show(playerid, eNotificationKind_Info, "VOCE JA ESTA SATISFEITO");
+            return 0;
+        }
+
+        if (gPlayers[playerid][sPlayer_Thirst] + energyValue > 100)
+            energyValue = energyValue - 100 - gPlayers[playerid][sPlayer_Thirst];
+
         ApplyAnimation(playerid, "BAR", "dnk_stndM_loop", 4.1, false, false, false, false, 0);
 
         PlayerStats_SetHungerAndThirst(
             playerid,
             gPlayers[playerid][sPlayer_Hunger],
-            (gPlayers[playerid][sPlayer_Thirst] + energyValue) % 101
+            gPlayers[playerid][sPlayer_Thirst] + energyValue
         );
 
         new Float:health;
@@ -58,6 +66,14 @@ ItemFood_Use(playerid, slotID, itemID, amount) {
         PlayerHud_UpdateHungerAndThirst(playerid);
     }
     else {
+        if (gPlayers[playerid][sPlayer_Hunger] + energyValue >= 100) {
+            Notification_Show(playerid, eNotificationKind_Info, "VOCE JA ESTA SATISFEITO");
+            return 0;
+        }
+
+        if (gPlayers[playerid][sPlayer_Hunger] + energyValue > 100)
+            energyValue = energyValue - 100 - gPlayers[playerid][sPlayer_Hunger];
+
         ApplyAnimation(playerid, "FOOD", "EAT_Burger", 4.1, false, false, false, false, 0);
 
         PlayerStats_SetHungerAndThirst(
@@ -68,7 +84,7 @@ ItemFood_Use(playerid, slotID, itemID, amount) {
 
         new Float:health;
         GetPlayerHealth(playerid, health);
-        
+
         if (health < 100.0) {
             SetPlayerHealth(playerid, health + energyValue / 2);
             PlayerHud_UpdateHealthAndArmour(playerid);

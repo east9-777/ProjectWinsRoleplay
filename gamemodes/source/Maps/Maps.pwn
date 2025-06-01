@@ -29,4 +29,6 @@
 #include "source/Maps/WpnMaterialRoute.pwn"
 #include "source/Maps/LockpickArmourMaterialRoute.pwn"
 #include "source/Maps/AgencyInterior.pwn"
+#include "source/Maps/CityHall.pwn"
+
 #pragma warning pop

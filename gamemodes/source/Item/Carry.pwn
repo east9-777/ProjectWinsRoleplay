@@ -11,10 +11,12 @@
 
 #include <YSI\YSI_Coding\y_hooks>
 
-static m_pInventorySlot[MAX_PLAYERS];
+static gPItemAccSlot[MAX_PLAYERS];
+static gPInventorySlot[MAX_PLAYERS];
 
 hook OnPlayerCharLoaded(playerid) {
-    m_pInventorySlot[playerid] = kInventorySlot_InvalidID;
+    gPItemAccSlot[playerid] = -1;
+    gPInventorySlot[playerid] = kInventorySlot_InvalidID;
     gPCarryItem[playerid] = kItem_None;
     gPCarryAmount[playerid] = 0;
 
@@ -31,16 +33,20 @@ hook OnPlayerCharUnloaded(playerid) {
 CarryItem_Remove(playerid) {
     Interactable_RemoveFromMenu(playerid, __addressof(CarryItem_Remove));
 
-    m_pInventorySlot[playerid] = kInventorySlot_InvalidID;
+    gPInventorySlot[playerid] = kInventorySlot_InvalidID;
     gPCarryItem[playerid] = kItem_None;
     gPCarryAmount[playerid] = 0;
 
-    RemovePlayerAttachedObject(playerid, 8);
+    if (gPItemAccSlot[playerid] != -1) {
+        PlayerAccesory_ReleaseSlot(playerid, gPItemAccSlot[playerid]);
+        gPItemAccSlot[playerid] = -1;
+    }
+
     SetPlayerSpecialAction(playerid, SPECIAL_ACTION_NONE);
 }
 
 CarryItem_Use(playerid, amount) {
-    new slotID = m_pInventorySlot[playerid];
+    new slotID = gPInventorySlot[playerid];
 
     if (gPInventoryItems[playerid][slotID] != gPCarryItem[playerid])
         return 0;
@@ -57,13 +63,17 @@ CarryItem_Set(playerid, slotID, amount) {
     new item = gPInventoryItems[playerid][slotID];
     new objModel = Item_GetObjectModel(item);
 
-    m_pInventorySlot[playerid] = slotID;
+    gPInventorySlot[playerid] = slotID;
     gPCarryItem[playerid] = item;
     gPCarryAmount[playerid] = amount;
 
     format(gHugeBuffer, kHugeBufferLength, "Guardar %s", Item_GetName(item));
     Interactable_AddToMenu(playerid, false, gHugeBuffer, __addressof(CarryItem_Remove), 0);
 
-    SetPlayerAttachedObject(playerid, 8, objModel, 1, 0.02, 0.54, -0.04, -6.3, 7.40, -161.0, 1.2, 1.2, 1.2);
+    gPItemAccSlot[playerid] = PlayerAccesory_GetFreeSlot(playerid);
+
+    if (gPItemAccSlot[playerid] != -1)
+        SetPlayerAttachedObject(playerid, gPItemAccSlot[playerid], objModel, 1, 0.02, 0.54, -0.04, -6.3, 7.40, -161.0, 1.2, 1.2, 1.2);
+
     SetPlayerSpecialAction(playerid, SPECIAL_ACTION_CARRY);
 }

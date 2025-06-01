@@ -10,11 +10,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 static EnterOrLeaveHouse(playerid, houseID) {
-    if (World_GetHouseIDFromWorldID(GetPlayerVirtualWorld(playerid)) != kHouse_InvalidID)
-        return RemovePlayerFromHouse(playerid);
+    if (World_GetHouseIDFromWorldID(GetPlayerVirtualWorld(playerid)) != kHouse_InvalidID) {
+        new Float:x, Float:y, Float:z;
+        GetPlayerPos(playerid, x, y, z);
 
-    if (gPlayers[playerid][sPlayer_CharDBID] != gHouses[houseID][sHouseData_CharacterDBID] && gHouses[houseID][sHouseData_IsLocked])
+        format(gHugeBuffer, kHugeBufferLength, "* %s saiu da casa.", gPlayers[playerid][sPlayer_CharName]);
+        Chat_SendLocal(COLOUR_WINS, gHugeBuffer, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));
+
+        return RemovePlayerFromHouse(playerid);
+    }
+
+    if (gPlayers[playerid][sPlayer_CharDBID] != gHouses[houseID][sHouse_CharacterDBID] && gHouses[houseID][sHouse_IsLocked])
         return Notification_Show(playerid, eNotificationKind_Error, "A CASA ESTA TRANCADA");
+
+    {
+        new Float:x, Float:y, Float:z;
+        GetPlayerPos(playerid, x, y, z);
+
+        format(gHugeBuffer, kHugeBufferLength, "* %s entrou na casa.", gPlayers[playerid][sPlayer_CharName]);
+        Chat_SendLocal(COLOUR_WINS, gHugeBuffer, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));
+    }
 
     return PutPlayerInHouse(playerid, houseID);
 }
@@ -23,14 +38,14 @@ static BuyHouse(playerid, houseID) {
     if (gPlayers[playerid][sPlayer_HouseID] != kHouse_InvalidID)
         Notification_Show(playerid, eNotificationKind_Error, "VOCE JA TEM UMA CASA NO SEU NOME");
 
-    if (gPlayers[playerid][sPlayer_Money] < gHouses[houseID][sHouseData_Price]) {
+    if (gPlayers[playerid][sPlayer_Money] < gHouses[houseID][sHouse_Price]) {
         PlayerPlaySound(playerid, 1055);
         Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO TEM DINHEIRO SUFICIENTE PARA COMPRAR A CASA");
     
         return;
     }
 
-    GivePlayerMoney(playerid, -gHouses[houseID][sHouseData_Price]);
+    GivePlayerMoney(playerid, -gHouses[houseID][sHouse_Price]);
 
     House_SetOwner(houseID, playerid);
     gPlayers[playerid][sPlayer_HouseID] = houseID;
@@ -40,13 +55,13 @@ static BuyHouse(playerid, houseID) {
 }
 
 static LockOrUnlockHouse(playerid, houseID) {
-    if (gHouses[houseID][sHouseData_IsLocked]) {
+    if (gHouses[houseID][sHouse_IsLocked]) {
         Notification_Show(playerid, eNotificationKind_Success, "CASA DESTRANCADA");
-        gHouses[houseID][sHouseData_IsLocked] = false;
+        gHouses[houseID][sHouse_IsLocked] = false;
     }
     else {
         Notification_Show(playerid, eNotificationKind_Success, "CASA TRANCADA");
-        gHouses[houseID][sHouseData_IsLocked] = true;
+        gHouses[houseID][sHouse_IsLocked] = true;
     }
 }
 
@@ -59,13 +74,13 @@ House_OnPlayerApproachIntbl(playerid, vehicleid, houseID) {
     else
         Interactable_AddToMenu(playerid, true, "Sair casa", __addressof(EnterOrLeaveHouse), houseID);
 
-    if (gHouses[houseID][sHouseData_CharacterDBID] == gPlayers[playerid][sPlayer_CharDBID]) {
-        if (gHouses[houseID][sHouseData_IsLocked])
+    if (gHouses[houseID][sHouse_CharacterDBID] == gPlayers[playerid][sPlayer_CharDBID]) {
+        if (gHouses[houseID][sHouse_IsLocked])
             Interactable_AddToMenu(playerid, true, "Destrancar casa", __addressof(LockOrUnlockHouse), houseID);
         else
             Interactable_AddToMenu(playerid, true, "Trancar casa", __addressof(LockOrUnlockHouse), houseID);
     }
-    else if (gHouses[houseID][sHouseData_CharacterDBID] == kCharacter_InvalidDBID) {
+    else if (gHouses[houseID][sHouse_CharacterDBID] == kCharacter_InvalidDBID) {
         Interactable_AddToMenu(playerid, true, "Comprar casa", __addressof(BuyHouse), houseID);
     }
 }

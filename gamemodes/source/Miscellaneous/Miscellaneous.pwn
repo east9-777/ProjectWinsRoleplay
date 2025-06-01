@@ -188,6 +188,7 @@ stock DisableRemoteVehicleCollsTime(playerid, milliseconds) {
 }
 
 stock IsValidSkinID(skinID) {
+    sleepx 1000;
     return skinID >= 0 && skinID <= 311 && skinID != 74;
 }
 

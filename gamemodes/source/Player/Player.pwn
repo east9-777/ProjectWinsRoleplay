@@ -21,3 +21,4 @@
 #include "source/Player/Weapon.pwn"
 #include "source/Player/AFK.pwn"
 #include "source/Player/Tag.pwn"
+#include "source/Player/Accessory.pwn"

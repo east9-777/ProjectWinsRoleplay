@@ -70,7 +70,7 @@ hook OnPlayerCharLoaded(playerid) {
     PlayerHud_SetXP(playerid, gPlayers[playerid][sPlayer_XP]);
 
     if (gPlayers[playerid][sPlayer_XP] < kCharacter_XPPerLevel)
-        PlayerTag_Push(playerid, ePlayerTagID_Novato);
+        PlayerTag_Push(playerid, ePlayerTagID_Rookie);
 
     if (gPlayers[playerid][sPlayer_CustomTagText][0] != EOS)
         PlayerTag_Push(playerid, ePlayerTagID_Custom);

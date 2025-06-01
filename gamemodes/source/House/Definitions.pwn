@@ -12,27 +12,25 @@
 #define kHouse_Max          512
 #define kHouse_InvalidID    -1
 
-enum sHouseData {
-    sHouseData_Next,
-    sHouseData_Previous,
-    bool:sHouseData_Exists,
+enum sHouse {
+    bool:sHouse_Exists,
 
-    sHouseData_CharacterDBID,
-    bool:sHouseData_IsLocked,
+    sHouse_CharacterDBID,
+    bool:sHouse_IsLocked,
 
-    sHouseData_InteriorID,
-    sHouseData_Price,
+    sHouse_InteriorID,
+    sHouse_Price,
 
-    Float:sHouseData_PosX,
-    Float:sHouseData_PosY,
-    Float:sHouseData_PosZ,
+    Float:sHouse_PosX,
+    Float:sHouse_PosY,
+    Float:sHouse_PosZ,
 
-    sHouseData_Pickup,
-    sHouseData_LeaveArea,
-    sHouseData_TextLabel,
+    sHouse_Pickup,
+    sHouse_LeaveArea,
+    sHouse_TextLabel,
 }
 
-new gHouses[kHouse_Max][sHouseData];
+new gHouses[kHouse_Max][sHouse];
 new Pool:gHousesPool<kHouse_Max>;
 
 new gHousesLargerID = -1;

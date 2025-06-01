@@ -25,6 +25,11 @@ static Pool:gCrackheadsPool<kMaxCrackheads>;
 hook OnGameModeInit() {
     Pool_Init(gCrackheadsPool);
 
+    Crackhead_Create(18, 2479.95, -1692.63, 13.52, 270.68);
+    Crackhead_Create(12, 2483.20, -1702.07, 13.52, 98.64);
+    Crackhead_Create(22, 2478.74, -1705.89, 13.53, 260.57);
+    Crackhead_Create(7, 2483.03, -1715.09, 13.54, 89.95);
+
     return 1;
 }
 
@@ -35,6 +40,9 @@ static SellDrugsProgress(playerid, percent, crackheadID) {
     ClearAnimations(playerid);
     // ClearDynamicActorAnimations(gCrackheads[crackheadID][sCrackhead_Actor]);
 
+    if (random(10) < 3)
+        return Notification_Show(playerid, eNotificationKind_Info, "O CRACUDO RECUSOU COMPRAR SUAS DROGAS");
+
     new cocaine = random(5);
     new lsd = random(5);
     new marijuana = random(5);
@@ -42,9 +50,6 @@ static SellDrugsProgress(playerid, percent, crackheadID) {
     new cocaineSlotID = kInventorySlot_InvalidID;
     new lsdSlotID = kInventorySlot_InvalidID;
     new marijuanaSlotID = kInventorySlot_InvalidID;
-
-    if (cocaine == 0 && lsd == 0 && marijuana == 0)
-        return Notification_Show(playerid, eNotificationKind_Info, "O CRACUDO RECUSOU COMPRAR SUAS DROGAS");
 
     if (cocaine != 0)
         cocaineSlotID = Inventory_FindItemSlot(playerid, Item_Create(eItemClassID_Drug, kItemDrug_Cocaine));
