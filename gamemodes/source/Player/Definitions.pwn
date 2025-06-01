@@ -28,7 +28,7 @@ enum eGender {
 }
 
 enum ePlayerTagID {
-    ePlayerTagID_Novato,
+    ePlayerTagID_Rookie,
     ePlayerTagID_Custom,
     ePlayerTagID_Admin,
     ePlayerTagID_AFK,

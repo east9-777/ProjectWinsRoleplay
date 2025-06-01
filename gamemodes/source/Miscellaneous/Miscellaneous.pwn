@@ -200,25 +200,3 @@ stock ToggleFlag(val, flag) {
 
     return val;
 }
-
-// stock bool:CheckBoxCollision(Float:a[6], Float:b[6]) {
-//     // 0: minX
-//     // 1: minY
-//     // 2: minZ
-//     // 3: maxX
-//     // 4: maxY
-//     // 5: maxZ
-
-//     /*
-//     A0 A3 B0 B3
-//     */
-
-//     if (a[3] < b[0] && a[0] < b[3])
-//         return false;
-
-//     if (a[3] < b[0] || a[0] < b[3])
-//         return false;
-
-//     if ((b[0] >= a[0] && b[0] <= a[3]) || (b[3] >= a[0] && b[3] <= a[3]))
-//         return true;
-// }

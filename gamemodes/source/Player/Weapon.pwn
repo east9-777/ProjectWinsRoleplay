@@ -13,9 +13,9 @@
 
 static gPDamageLabel[MAX_PLAYERS];
 static gPDamageID[MAX_PLAYERS];
-static Float:gPDamageAcc[MAX_PLAYERS];
+static Float:gPDamageAccum[MAX_PLAYERS];
 static Timestamp:gPDamageTs[MAX_PLAYERS];
-static bool:gPHasAssaultRifleOnBack[MAX_PLAYERS];
+static gPWeaponAccSlot[MAX_PLAYERS];
 
 PUBLIC:PlayerWeapon_Process() {
     new Timestamp:now = Now();
@@ -28,7 +28,7 @@ PUBLIC:PlayerWeapon_Process() {
         if (gPDamageID[playerid] != INVALID_PLAYER_ID) {
             if (now - gPDamageTs[playerid] >= Timestamp:2) {
                 gPDamageID[playerid] = INVALID_PLAYER_ID;
-                gPDamageAcc[playerid] = 0.0;
+                gPDamageAccum[playerid] = 0.0;
 
                 UpdateDynamic3DTextLabelText(gPDamageLabel[playerid], COLOUR_WHITE, "");
             }
@@ -57,8 +57,8 @@ hook OnPlayerLoginDisconnect(playerid) {
 
 hook OnPlayerCharLoaded(playerid) {
     gPDamageID[playerid] = INVALID_PLAYER_ID;
-    // gPDamageAcc[playerid] = 0.0;
-    // gPHasAssaultRifleOnBack[playerid] = false;
+    // gPDamageAccum[playerid] = 0.0;
+    gPWeaponAccSlot[playerid] = -1;
 
     if (gPDamageLabel[playerid] == INVALID_STREAMER_ID) {
         gPDamageLabel[playerid] = CreateDynamic3DTextLabel(
@@ -69,11 +69,6 @@ hook OnPlayerCharLoaded(playerid) {
 }
 
 hook OnPlayerCharUnloaded(playerid) {
-    if (gPHasAssaultRifleOnBack[playerid]) {
-        RemovePlayerAttachedObject(playerid, 8);
-        gPHasAssaultRifleOnBack[playerid] = false;
-    }
-
     if (gPDamageID[playerid] != INVALID_PLAYER_ID)
         UpdateDynamic3DTextLabelText(gPDamageLabel[playerid], COLOUR_WHITE, "");
 
@@ -87,21 +82,23 @@ hook OnPlayerUpdate(playerid) {
     new weaponID = GetPlayerWeapon(playerid);
 
     if (kWeaponsSlot[weaponID] != WEAPON_SLOT_ASSAULT_RIFLE) {
-        if (!gPHasAssaultRifleOnBack[playerid]) {
+        if (gPWeaponAccSlot[playerid] == -1) {
             new WEAPON:assaultRifleWeapon;
             new assaultRifleAmmo;
 
             GetPlayerWeaponData(playerid, WEAPON_SLOT_ASSAULT_RIFLE, assaultRifleWeapon, assaultRifleAmmo);
 
             if (assaultRifleAmmo > 0) {
-                SetPlayerAttachedObject(playerid, 8, kWeaponsModel[assaultRifleWeapon], 1, 0.2, -0.125, -0.1, 0.0, 25.0, -180.00, 1.0, 1.0, 1.0);
-                gPHasAssaultRifleOnBack[playerid] = true;
+                gPWeaponAccSlot[playerid] = PlayerAccesory_GetFreeSlot(playerid);
+
+                if (gPWeaponAccSlot[playerid] != -1)
+                    SetPlayerAttachedObject(playerid, gPWeaponAccSlot[playerid], kWeaponsModel[assaultRifleWeapon], 1, 0.2, -0.125, -0.1, 0.0, 25.0, -180.00, 1.0, 1.0, 1.0);
             }
         }
     }
-    else if (gPHasAssaultRifleOnBack[playerid]) {
-        RemovePlayerAttachedObject(playerid, 8);
-        gPHasAssaultRifleOnBack[playerid] = false;
+    else if (gPWeaponAccSlot[playerid] != -1) {
+        PlayerAccesory_ReleaseSlot(playerid, gPWeaponAccSlot[playerid]);
+        gPWeaponAccSlot[playerid] = -1;
     }
 
     return 1;
@@ -122,7 +119,7 @@ hook OnPlayerGiveDamage(playerid, damagedid, Float:amount, WEAPON:weapon, bodyPa
 
     if (gPDamageID[playerid] != damagedid) {
         gPDamageID[playerid] = damagedid;
-        gPDamageAcc[playerid] = amount;
+        gPDamageAccum[playerid] = amount;
         gPDamageTs[playerid] = Now();
 
         Streamer_SetIntData(STREAMER_TYPE_3D_TEXT_LABEL, gPDamageLabel[playerid], E_STREAMER_ATTACHED_PLAYER, damagedid);   
@@ -133,14 +130,14 @@ hook OnPlayerGiveDamage(playerid, damagedid, Float:amount, WEAPON:weapon, bodyPa
         Streamer_Update(playerid);
     }
     else {
-        gPDamageAcc[playerid] += amount;
+        gPDamageAccum[playerid] += amount;
         gPDamageTs[playerid] = Now();
 
-        format(gHugeBuffer, kHugeBufferLength, "+%.0f", gPDamageAcc[playerid]);
+        format(gHugeBuffer, kHugeBufferLength, "+%.0f", gPDamageAccum[playerid]);
 
-        if (gPDamageAcc[playerid] < 33.0)
+        if (gPDamageAccum[playerid] < 33.0)
             UpdateDynamic3DTextLabelText(gPDamageLabel[playerid], 0x55BA48FF, gHugeBuffer);
-        else if (gPDamageAcc[playerid] < 66.0)
+        else if (gPDamageAccum[playerid] < 66.0)
             UpdateDynamic3DTextLabelText(gPDamageLabel[playerid], 0xFBAA39FF, gHugeBuffer);
         else
             UpdateDynamic3DTextLabelText(gPDamageLabel[playerid], 0xD33737FF, gHugeBuffer);

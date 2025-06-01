@@ -11,11 +11,16 @@
 
 #include <YSI\YSI_Coding\y_hooks>
 
+static gPMoneyBagAccSlot[MAX_PLAYERS];
 static gPMoneyBagTimer[MAX_PLAYERS];
 
 stock Stole_AddMoneyBag(playerid, milliseconds = 0) {
-    if (!gPMoneyBagTimer[playerid])
-        SetPlayerAttachedObject(playerid, 8, 1550, 1, 0.07, -0.2, 0.0, 17.0, 93.0, 145.0, 0.65, 0.65, 0.85);
+    if (!gPMoneyBagTimer[playerid]) {
+        gPMoneyBagAccSlot[playerid] = PlayerAccesory_GetFreeSlot(playerid);
+
+        if (gPMoneyBagAccSlot[playerid] != -1)
+            SetPlayerAttachedObject(playerid, gPMoneyBagAccSlot[playerid], 1550, 1, 0.07, -0.2, 0.0, 17.0, 93.0, 145.0, 0.65, 0.65, 0.85);
+    }
     else
         DeletePreciseTimer(gPUnblockStealingTimer[playerid]);
 
@@ -29,7 +34,10 @@ PUBLIC:Stole_RemoveMoneyBag(playerid) {
         gPMoneyBagTimer[playerid] = 0;
     }
 
-    RemovePlayerAttachedObject(playerid, 8);
+    if (gPMoneyBagAccSlot[playerid] != -1) {
+        PlayerAccesory_ReleaseSlot(playerid, gPMoneyBagAccSlot[playerid]);
+        gPMoneyBagAccSlot[playerid] = -1;
+    }
 }
 
 stock Stole_BlockPlayer(playerid, milliseconds) {
@@ -55,8 +63,15 @@ hook OnPlayerLogin(playerid) {
     return 1;
 }
 
+hook OnPlayerCharLoaded(playerid) {
+    gPMoneyBagAccSlot[playerid] = -1;
+
+    return 1;
+}
+
 hook OnPlayerCharUnloaded(playerid) {
     gPIsStealing[playerid] = false;
+
     Stole_RemoveMoneyBag(playerid);
 
     return 1;
