@@ -66,7 +66,7 @@ public OnGameModeInit() {
 
 #include "source/Definitions.pwn"
 #include "source/HighPriorityHooks.pwn"
-#include "source/Wins.pwn"
+#include "source/WINS.pwn"
 
 #pragma warning pop
 

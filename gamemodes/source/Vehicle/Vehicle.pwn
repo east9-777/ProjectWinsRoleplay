@@ -13,3 +13,4 @@
 #include "source/Vehicle/Events.pwn"
 #include "source/Vehicle/Hud.pwn"
 #include "source/Vehicle/Interaction.pwn"
+#include "source/Vehicle/Help.pwn"

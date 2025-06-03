@@ -9,7 +9,7 @@
  *  Proprietary and confidential. Any use of this file requires permission from the authors.
  *--------------------------------------------------------------------------------------------*/
 
-stock LockOrUnlockVehicle(playerid, vehicleid) {
+static LockOrUnlockVehicle(playerid, vehicleid) {
     if (gVehicles[vehicleid][sVehicle_IsLocked]) {
         gVehicles[vehicleid][sVehicle_IsLocked] = false;
         SetVehicleParamsForPlayer(vehicleid, playerid, false, false);
