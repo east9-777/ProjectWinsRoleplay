@@ -37,7 +37,34 @@ static ShowHelpDialog(playerid) {
 
     DialogShow(playerid, Vehicle_Help, DIALOG_STYLE_TABLIST, 0, COLOUR_WINS_CODE "WINS Roleplay {FFFFFF}- /v", kHelpDialogBody, "Executar", "Fechar");
 }
+DIALOG:Vehicle_Eject(playerid, response, listitem, inputtext[]) {
+    if (!response)
+        return 1;
+    new targetID = strval(inputtext);
+    new vehicleid = GetPlayerVehicleID(playerid);
+    if (vehicleid == 0)
+        return Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO ESTA EM UM VEICULO");
+    
+    if (GetPlayerVehicleSeat(playerid) != 0)
+        return Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO ESTA DIRIGINDO O VEICULO");
+    
+    if (vehicleid == INVALID_VEHICLE_ID)
+        return Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO ESTA EM UM VEICULO");
+    
+    if (IsPlayerInVehicle(targetID, vehicleid)) {
+        if (GetPlayerVehicleSeat(targetID) == 0)
+            return Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO PODE EJETAR O MOTORISTA DO VEICULO");
 
+        if (targetID == playerid)
+            return Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO PODE EJETAR A SI MESMO");
+
+        RemovePlayerFromVehicle(targetID);
+        Notification_Show(playerid, eNotificationKind_Success, "JOGADOR EJETADO DO VEICULO");
+    } else {
+        return Notification_Show(playerid, eNotificationKind_Error, "O JOGADOR NAO ESTA NO VEICULO");
+    }
+    return 1;
+}
 CMD:v(playerid, params[]) {
     new vehicleid = GetPlayerVehicleID(playerid);
 
@@ -68,6 +95,8 @@ CMD:v(playerid, params[]) {
         alt = 4;
     else if (strcmp(subcmd, "ajuda") == 0)
         alt = 5;
+    else if (strcmp(subcmd, "ejetar") == 0)
+        alt = 6;
     else
         alt = -1; // Dialog
 
@@ -160,10 +189,26 @@ static HandleVAlt(playerid, vehicleid, alt) {
                 Notification_Show(playerid, eNotificationKind_Success, "CAPO ABERTO");
             }
         }
-
+        case 5:
+            ShowHelpDialog(playerid);
+        
+        case 6: {
+            DialogShow(playerid, Vehicle_Eject, DIALOG_STYLE_INPUT, 0, COLOUR_WINS_CODE "WINS Roleplay {FFFFFF}- Ejetar Jogador", "{FFFFFF}Digite o ID do jogador que deseja ejetar:", "Ejetar", "Cancelar");
+        }
         default:
             ShowHelpDialog(playerid);
     }
+
+    return 1;
+}
+hook OnPlayerEnterVehicle(playerid, vehicleid, ispassenger) {
+    if (vehicleid == INVALID_VEHICLE_ID)
+        return 1;
+
+    if (ispassenger)
+        return 1;
+
+    SendClientMessage(playerid, -1, "{FFFFFF}Aperte a tecla {0E73FE}'Y' {FFFFFF}para ligar o motor do veículo ou digite /v para ver os comandos.");
 
     return 1;
 }

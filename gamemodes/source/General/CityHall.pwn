@@ -53,7 +53,7 @@ static Interaction_EnterExit(playerid, doorID) {
 }
 
 static OnPlayerApproachEnterExit(playerid, vehicleid, doorID) {
-    if (vehicleid != INVALID_VEHICLE_ID) 
+    if (vehicleid != INVALID_VEHICLE_ID)
         return 1;
     
     static const kDoorsName[][] = {

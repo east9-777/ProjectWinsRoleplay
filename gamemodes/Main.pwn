@@ -50,7 +50,7 @@ public OnGameModeInit() {
     ShowPlayerMarkers(PLAYER_MARKERS_MODE_OFF);
     SetWeather(0);
     SetWorldTime(8);
-    ManualVehicleEngineAndLights();
+    ManualVehicleEngineAndLights();                                                                                                                                                 
     ShowNameTags(false);
     Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, MAX_OBJECTS);
 
