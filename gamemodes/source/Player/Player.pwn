@@ -22,3 +22,4 @@
 #include "source/Player/AFK.pwn"
 #include "source/Player/Tag.pwn"
 #include "source/Player/Accessory.pwn"
+#include "source/Player/Fly.pwn"

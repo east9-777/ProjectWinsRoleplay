@@ -295,9 +295,9 @@ hook OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys) {
     new Float:x, Float:y, Float:z;
     GetPlayerPos(playerid, x, y, z);
 
-    // FindNearestInteractables(playerid, vehicleid, x, y, z, range, worldid, STREAMER_TYPE_PICKUP);
     FindNearestInteractables(playerid, vehicleid, x, y, z, range, worldid, STREAMER_TYPE_3D_TEXT_LABEL);
-    FindNearestInteractables(playerid, vehicleid, x, y, z, range, worldid, STREAMER_TYPE_AREA);
+    FindNearestInteractables(playerid, vehicleid, x, y, z, range, worldid, STREAMER_TYPE_PICKUP);
+    // FindNearestInteractables(playerid, vehicleid, x, y, z, range, worldid, STREAMER_TYPE_AREA);
 
     if (playerState == PLAYER_STATE_ONFOOT) {
         vehicleid = GetClosestVehicle(playerid, 3.0);

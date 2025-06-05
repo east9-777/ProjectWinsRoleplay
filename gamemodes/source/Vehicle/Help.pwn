@@ -21,23 +21,21 @@ DIALOG:Vehicle_Help(playerid, response, listitem, inputtext[]) {
     if (GetPlayerVehicleSeat(playerid) != 0)
         return Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO ESTA DIRIGINDO O VEICULO");
 
-    HandleVAlt(playerid, vehicleid, listitem + 1);
+    HandleVAlt(playerid, vehicleid, listitem);
 
     return 1;
 }
 
 static ShowHelpDialog(playerid) {
-    static const kHelpDialogBody[] =    \
-        "[1]\t{0086FF}/v trancar\n"     \
-        "[2]\t{0086FF}/v destrancar\n"  \
-        "[3]\t{0086FF}/v cinto\n"       \
-        "[4]\t{0086FF}/v farol\n"       \
-        "[5]\t{0086FF}/v portamalas\n"  \
-        "[6]\t{0086FF}/v trunk\n"       \
-        "[7]\t{0086FF}/v capo\n"
+    static const kHelpDialogBody[] =      \
+        "[1]\t{0086FF}/v trancar\t\n"     \
+        "[2]\t{0086FF}/v destrancar\t\n"  \
+        "[3]\t{0086FF}/v farol\t\n"       \
+        "[4]\t{0086FF}/v portamalas\t\n"  \
+        "[5]\t{0086FF}/v capo\t\n"        \
     ;
 
-    DialogShow(playerid, Dummy, DIALOG_STYLE_TABLIST, 0, COLOUR_WINS_CODE "WINS Roleplay {FFFFFF}- /v", kHelpDialogBody, "Executar", "Fechar");
+    DialogShow(playerid, Vehicle_Help, DIALOG_STYLE_TABLIST, 0, COLOUR_WINS_CODE "WINS Roleplay {FFFFFF}- /v", kHelpDialogBody, "Executar", "Fechar");
 }
 
 CMD:v(playerid, params[]) {
@@ -53,9 +51,25 @@ CMD:v(playerid, params[]) {
         return Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO ESTA EM UM VEICULO");
 
     new alt;
+    new subcmd[12];
 
-    if (sscanf(params, "'trancar'|'destrancar'|'farol'|'portamalas'|'capo'|'ajuda'", alt))
-        return Notification_Show(playerid, eNotificationKind_Error, "USE: /V [COMANDO] OU /V AJUDA");
+    if (sscanf(params, "s[12]", subcmd))
+        return Notification_Show(playerid, eNotificationKind_Error, "USE: /V OU /V [COMANDO]");
+
+    if (strcmp(subcmd, "trancar") == 0)
+        alt = 0;
+    else if (strcmp(subcmd, "destrancar") == 0)
+        alt = 1;
+    else if (strcmp(subcmd, "farol") == 0)
+        alt = 2;
+    else if (strcmp(subcmd, "portamalas") == 0)
+        alt = 3;
+    else if (strcmp(subcmd, "capo") == 0)
+        alt = 4;
+    else if (strcmp(subcmd, "ajuda") == 0)
+        alt = 5;
+    else
+        alt = -1; // Dialog
 
     HandleVAlt(playerid, vehicleid, alt);
 
@@ -64,7 +78,7 @@ CMD:v(playerid, params[]) {
 
 static HandleVAlt(playerid, vehicleid, alt) {
     switch (alt) {
-        case 1: {
+        case 0: {
             if (gVehicles[vehicleid][sVehicle_IsLocked])
                 return Notification_Show(playerid, eNotificationKind_Error, "O VEICULO JA ESTA TRANCADO");
 
@@ -74,7 +88,7 @@ static HandleVAlt(playerid, vehicleid, alt) {
             Notification_Show(playerid, eNotificationKind_Success, "VEICULO TRANCADO");
         }
 
-        case 2: {
+        case 1: {
             if (!gVehicles[vehicleid][sVehicle_IsLocked])
                 return Notification_Show(playerid, eNotificationKind_Error, "O VEICULO JA ESTA DESTRANCADO");
 
@@ -84,7 +98,7 @@ static HandleVAlt(playerid, vehicleid, alt) {
             Notification_Show(playerid, eNotificationKind_Success, "VEICULO DESTRANCADO");
         }
 
-        case 3: {
+        case 2: {
             if (gVehicles[vehicleid][sVehicle_IsLightsOn]) {
                 new engine, lights, alarm, doors, bonnet, boot, objective;
 
@@ -105,7 +119,7 @@ static HandleVAlt(playerid, vehicleid, alt) {
             }
         }
 
-        case 4: {
+        case 3: {
             if (gVehicles[vehicleid][sVehicle_IsTrunkOpen]) {
                 new engine, lights, alarm, doors, bonnet, boot, objective;
 
@@ -126,7 +140,7 @@ static HandleVAlt(playerid, vehicleid, alt) {
             }
         }
 
-        case 5: {
+        case 4: {
             if (gVehicles[vehicleid][sVehicle_IsBonnetOpen]) {
                 new engine, lights, alarm, doors, bonnet, boot, objective;
 

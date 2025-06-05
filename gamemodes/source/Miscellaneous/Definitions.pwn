@@ -19,6 +19,7 @@ public %0(%1)
 #define RandomEx(%0,%1) (random((%1) - (%0)) + %0)
 
 #define kModelNone 19300
+#define kEnExMarkerModel 19607
 
 new const TXT_01[] = "NAO HA NENHUM JOGADOR COM ESSE NOME OU ID JOGANDO NO SERVIDOR";
 

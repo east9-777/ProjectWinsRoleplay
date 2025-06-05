@@ -13,6 +13,24 @@
 
 static gPRequestID[MAX_PLAYERS];
 
+public OnPlayerCommandReceived(playerid, cmd[], params[], flags) {
+    if (gPlayers[playerid][sPlayer_CharDBID] == kCharacter_InvalidDBID) {
+        Notification_Show(playerid, eNotificationKind_Error, "NAO E POSSIVEL USAR COMANDOS ATE QUE VOCE FACA LOGIN NA SUA CONTA");
+        return 0;
+    }
+
+    return 1;
+}
+
+public OnPlayerCommandPerformed(playerid, cmd[], params[], result, flags) {
+    if (result == -1) {
+        Notification_Show(playerid, eNotificationKind_Error, "O COMANDO %s NAO EXISTE", ToUpperCase(cmd));
+        return 0;
+    }
+
+    return 1;
+}
+
 hook OnPlayerLogin(playerid) {
     gPRequestID[playerid] = kRequest_InvalidID;
 

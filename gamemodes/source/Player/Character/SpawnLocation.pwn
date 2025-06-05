@@ -48,7 +48,7 @@ static SetupSlotsForPlayer(playerid) {
     new slotID;
 
     CreateSlot(playerid, slotID++, 0, "Ultima_Localizacao", "HUD:radar_saveGame");
-    CreateSlot(playerid, slotID++, 1, "Spawn_Los_Santos", "HUD:radar_WOOZIE");
+    CreateSlot(playerid, slotID++, 1, "Los_Santos", "HUD:radar_WOOZIE");
 
     if (gPlayers[playerid][sPlayer_HouseID] != kHouse_InvalidID)
         CreateSlot(playerid, slotID++, 2, "Casa", "HUD:radar_propertyR");
@@ -324,8 +324,14 @@ PUBLIC:SpawnLocation_Confirm(playerid) {
         case 0: {
             SetPlayerPos(playerid, gPLastPosX[playerid], gPLastPosY[playerid], gPLastPosZ[playerid]);
             SetPlayerFacingAngle(playerid, gPLastRotZ[playerid]);
-            SetPlayerInterior(playerid, 0);
-            SetPlayerVirtualWorld(playerid, 0);
+            SetPlayerInterior(playerid, gPLastInt[playerid]);
+            SetPlayerVirtualWorld(playerid, gPLastWorld[playerid]);
+
+            Streamer_UpdateEx(
+                playerid,
+                gPLastPosX[playerid], gPLastPosY[playerid], gPLastPosZ[playerid],
+                gPLastWorld[playerid], gPLastInt[playerid]
+            );
         }
 
         case 1: {

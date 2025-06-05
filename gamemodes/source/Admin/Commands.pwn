@@ -36,6 +36,15 @@ CMD:aa(playerid) {
     return 1;
 }
 
+CMD:fly(playerid) {
+    if (!Admin_CheckAuth(playerid, kAdminLevel_Moderator))
+        return 1;
+
+    Player_ToggleFly(playerid, !Player_IsFlying(playerid));
+
+    return 1;
+}
+
 CMD:ls(playerid) {
     if (!Admin_CheckAuth(playerid, kAdminLevel_Moderator))
         return 1;
@@ -43,6 +52,8 @@ CMD:ls(playerid) {
     new vehicleid = GetPlayerVehicleID(playerid);
 
     if (vehicleid != 0) {
+        SetVehicleVirtualWorld(vehicleid, 0);
+
         SetVehiclePos(vehicleid, 1165.252, -1489.292, 22.755);
         SetVehicleZAngle(vehicleid, 86.671);
     }
@@ -50,6 +61,9 @@ CMD:ls(playerid) {
         SetPlayerPos(playerid, 1165.252, -1489.292, 22.755);
         SetPlayerFacingAngle(playerid, 86.671);
     }
+
+    SetPlayerVirtualWorld(playerid, 0);
+    SetPlayerInterior(playerid, 0);
 
     return 1;
 }
@@ -61,6 +75,8 @@ CMD:lv(playerid) {
     new vehicleid = GetPlayerVehicleID(playerid);
 
     if (vehicleid != 0) {
+        SetVehicleVirtualWorld(vehicleid, 0);
+
         SetVehiclePos(vehicleid, 2029.609, 1007.957, 10.820);
         SetVehicleZAngle(vehicleid, 272.317);
     }
@@ -68,6 +84,9 @@ CMD:lv(playerid) {
         SetPlayerPos(playerid, 2029.609, 1007.957, 10.820);
         SetPlayerFacingAngle(playerid, 272.317);
     }
+
+    SetPlayerVirtualWorld(playerid, 0);
+    SetPlayerInterior(playerid, 0);
 
     return 1;
 }
@@ -79,6 +98,8 @@ CMD:sf(playerid) {
     new vehicleid = GetPlayerVehicleID(playerid);
 
     if (vehicleid != 0) {
+        SetVehicleVirtualWorld(vehicleid, 0);
+
         SetVehiclePos(vehicleid, -1707.742, 1336.140, 7.175);
         SetVehicleZAngle(vehicleid, 134.018);
     }
@@ -86,6 +107,9 @@ CMD:sf(playerid) {
         SetPlayerPos(playerid, -1707.742, 1336.140, 7.175);
         SetPlayerFacingAngle(playerid, 134.018);
     }
+
+    SetPlayerVirtualWorld(playerid, 0);
+    SetPlayerInterior(playerid, 0);
 
     return 1;
 }
@@ -161,6 +185,9 @@ CMD:ir(playerid, const params[]) {
     GetPlayerPos(targetid, x, y, z);
     SetPlayerPos(playerid, x, y, z);
 
+    SetPlayerVirtualWorld(playerid, GetPlayerVirtualWorld(targetid));
+    SetPlayerInterior(playerid, GetPlayerInterior(targetid));
+
     return 1;
 }
 
@@ -178,6 +205,9 @@ CMD:trazer(playerid, const params[]) {
     new Float:x, Float:y, Float:z;
     GetPlayerPos(playerid, x, y, z);
     SetPlayerPos(targetid, x, y, z);
+
+    SetPlayerVirtualWorld(targetid, GetPlayerVirtualWorld(playerid));
+    SetPlayerInterior(targetid, GetPlayerInterior(playerid));
 
     return 1;
 }

@@ -11,6 +11,8 @@
 
 #include <YSI\YSI_Coding\y_hooks>
 
+static gPIsFirstSpawn[MAX_PLAYERS];
+
 PUBLIC:PlayerTag_Rookie(playerid) {
     UpdateDynamic3DTextLabelText(gPlayers[playerid][sPlayer_TagLabel], 0x82B7FFFF, "Novato");
 }
@@ -36,6 +38,8 @@ hook OnDatabaseLoaded() {
 }
 
 hook OnPlayerConnect(playerid) {
+    gPIsFirstSpawn[playerid] = true;
+
     gPlayers[playerid][sPlayer_DBID] = kPlayer_InvalidDBID;
     gPlayers[playerid][sPlayer_Name][0] = EOS;
     gPlayers[playerid][sPlayer_CharDBID] = kCharacter_InvalidDBID;
@@ -48,6 +52,29 @@ hook OnPlayerConnect(playerid) {
 
     ClearChatForPlayer(playerid);
     LoadingScreen_Show(playerid);
+
+    return 1;
+}
+
+hook OnPlayerDisconnect(playerid, reason) {
+    if (!gPlayers[playerid][sPlayer_IsLogged])
+        return 1;
+
+    SaveCommonPlayerData(playerid);
+    CallLocalFunction("OnPlayerLoginDisconnect", "i", playerid);
+
+    DestroyDynamic3DTextLabel(gPlayers[playerid][sPlayer_NameLabel]);
+
+    return 1;
+}
+
+hook OnPlayerSpawn(playerid) {
+    if (gPIsFirstSpawn[playerid]) {
+        gPIsFirstSpawn[playerid] = false;
+        return 1;
+    }
+
+    GivePlayerMoney(playerid, -100);
 
     return 1;
 }
@@ -84,18 +111,13 @@ hook OnPlayerCharUnloaded(playerid) {
     return 1;
 }
 
-static SaveCommonPlayerData(playerid) {
-    mysql_format(
-        gDBHandle,
-        gQuery, sizeof gQuery,
-        "UPDATE Players SET Diamonds=%d, AdminLevel=%d, HrsPlayed=%d WHERE ID=%d",
-        gPlayers[playerid][sPlayer_Diamonds],
-        gPlayers[playerid][sPlayer_AdminLevel],
-        gPlayers[playerid][sPlayer_HrsPlayed],
-        gPlayers[playerid][sPlayer_DBID]
-    );
+hook OnPlayerUpdate(playerid) {
+    if (gPlayers[playerid][sPlayer_CharDBID] == kCharacter_InvalidDBID)
+        return 1;
 
-    mysql_tquery(gDBHandle, gQuery);
+    gPlayers[playerid][sPlayer_LastUpdateTs] = Now();
+
+    return 1;
 }
 
 hook SaveAll() {
@@ -103,27 +125,6 @@ hook SaveAll() {
         if (gPlayers[playerid][sPlayer_DBID] != kPlayer_InvalidDBID)
             SaveCommonPlayerData(playerid);
     }
-
-    return 1;
-}
-
-hook OnPlayerDisconnect(playerid, reason) {
-    if (!gPlayers[playerid][sPlayer_IsLogged])
-        return 1;
-
-    SaveCommonPlayerData(playerid);
-    CallLocalFunction("OnPlayerLoginDisconnect", "i", playerid);
-
-    DestroyDynamic3DTextLabel(gPlayers[playerid][sPlayer_NameLabel]);
-
-    return 1;
-}
-
-hook OnPlayerUpdate(playerid) {
-    if (gPlayers[playerid][sPlayer_CharDBID] == kCharacter_InvalidDBID)
-        return 1;
-
-    gPlayers[playerid][sPlayer_LastUpdateTs] = Now();
 
     return 1;
 }
@@ -145,20 +146,16 @@ hook OnChangeHour() {
     return 1;
 }
 
-public OnPlayerCommandReceived(playerid, cmd[], params[], flags) {
-    if (gPlayers[playerid][sPlayer_CharDBID] == kCharacter_InvalidDBID) {
-        Notification_Show(playerid, eNotificationKind_Error, "NAO E POSSIVEL USAR COMANDOS ATE QUE VOCE FACA LOGIN NA SUA CONTA");
-        return 0;
-    }
+static SaveCommonPlayerData(playerid) {
+    mysql_format(
+        gDBHandle,
+        gQuery, sizeof gQuery,
+        "UPDATE Players SET Diamonds=%d, AdminLevel=%d, HrsPlayed=%d WHERE ID=%d",
+        gPlayers[playerid][sPlayer_Diamonds],
+        gPlayers[playerid][sPlayer_AdminLevel],
+        gPlayers[playerid][sPlayer_HrsPlayed],
+        gPlayers[playerid][sPlayer_DBID]
+    );
 
-    return 1;
-}
-
-public OnPlayerCommandPerformed(playerid, cmd[], params[], result, flags) {
-    if (result == -1) {
-        Notification_Show(playerid, eNotificationKind_Error, "O COMANDO %s NAO EXISTE", ToUpperCase(cmd));
-        return 0;
-    }
-
-    return 1;
+    mysql_tquery(gDBHandle, gQuery);
 }

@@ -33,10 +33,12 @@ static CreateEntities(houseID, const ownerName[]) {
     gHouses[houseID][sHouse_Pickup] = CreateDynamicPickup(
         gHouses[houseID][sHouse_CharacterDBID] ? 19522 : 1273, 1, x, y, z, 0);
 
-    gHouses[houseID][sHouse_LeaveArea] = CreateDynamicCircle(
+    gHouses[houseID][sHouse_ExitPickup] = CreateDynamicPickup(
+        kEnExMarkerModel,
+        1,
         kHouse_Interiors[interiorID][sHouseInterior_PosX],
         kHouse_Interiors[interiorID][sHouseInterior_PosY],
-        0.0,
+        kHouse_Interiors[interiorID][sHouseInterior_PosZ],
         World_GetIDForHouse(houseID),
         kHouse_Interiors[interiorID][sHouseInterior_ID]
     );
@@ -54,12 +56,12 @@ static CreateEntities(houseID, const ownerName[]) {
         gHugeBuffer, -1, x, y, z, 5.0, .worldid = 0);
 
     Interactable_Register(__addressof(House_OnPlayerApproachIntbl), STREAMER_TYPE_3D_TEXT_LABEL, gHouses[houseID][sHouse_TextLabel], houseID);
-    Interactable_Register(__addressof(House_OnPlayerApproachIntbl), STREAMER_TYPE_AREA, gHouses[houseID][sHouse_LeaveArea], houseID);
+    Interactable_Register(__addressof(House_OnPlayerApproachIntbl), STREAMER_TYPE_PICKUP, gHouses[houseID][sHouse_ExitPickup], houseID);
 }
 
 static DestroyEntities(houseID) {
     DestroyDynamicPickup(gHouses[houseID][sHouse_Pickup]);
-    DestroyDynamicArea(gHouses[houseID][sHouse_LeaveArea]);
+    DestroyDynamicArea(gHouses[houseID][sHouse_ExitPickup]);
     DestroyDynamic3DTextLabel(gHouses[houseID][sHouse_TextLabel]);
 }
 

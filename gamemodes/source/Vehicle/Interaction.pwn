@@ -10,14 +10,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 static LockOrUnlockVehicle(playerid, vehicleid) {
+    new engine, lights, alarm, doors, bonnet, boot, objective;
+    GetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
+
     if (gVehicles[vehicleid][sVehicle_IsLocked]) {
         gVehicles[vehicleid][sVehicle_IsLocked] = false;
-        SetVehicleParamsForPlayer(vehicleid, playerid, false, false);
+        SetVehicleParamsEx(vehicleid, engine, lights, alarm, false, bonnet, boot, objective);
         Notification_Show(playerid, eNotificationKind_Success, "VEICULO DESTRANCADO");
     }
     else {
         gVehicles[vehicleid][sVehicle_IsLocked] = true;
-        SetVehicleParamsForPlayer(vehicleid, playerid, false, true);
+        SetVehicleParamsEx(vehicleid, engine, lights, alarm, true, bonnet, boot, objective);
         Notification_Show(playerid, eNotificationKind_Success, "VEICULO TRANCADO");
     }
 }

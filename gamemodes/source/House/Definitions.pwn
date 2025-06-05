@@ -26,7 +26,7 @@ enum sHouse {
     Float:sHouse_PosZ,
 
     sHouse_Pickup,
-    sHouse_LeaveArea,
+    sHouse_ExitPickup,
     sHouse_TextLabel,
 }
 

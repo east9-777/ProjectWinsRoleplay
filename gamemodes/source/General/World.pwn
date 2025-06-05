@@ -13,14 +13,14 @@
 
 #define kWorld_InvisibleID 0x7FFFFFFE
 
-#define World_GetIDForPlayer(%0)   ((%0) + 1000)
-#define World_GetIDForHouse(%0)    ((%0) + 2000)
+#define World_GetIDForPlayer(%0)   ((%0) + 25_000)
+#define World_GetIDForHouse(%0)    ((%0) + 26_000)
 
 stock World_GetHouseIDFromWorldID(worldid) {
-    if (worldid < 2000 || worldid - 2000 >= kHouse_Max)
+    if (worldid < 26_000 || worldid - 26_000 >= kHouse_Max)
         return kHouse_InvalidID;
 
-    return worldid - 2000;
+    return worldid - 26_000;
 }
 
 hook OnGameModeInit(playerid) {
