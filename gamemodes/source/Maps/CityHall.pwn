@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: Maps/CityHall.pwn
- *  Created at: 04/05/2025 23:45
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  Map Copyright © Amós Henrique <amosarruda363@gmail.com>.
  *  All rights reserved.

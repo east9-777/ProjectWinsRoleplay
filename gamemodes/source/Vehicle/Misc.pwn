@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: Vehicle/Misc.pwn
- *  Created at: 03/06/2025 12:29
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  All rights reserved.
  *

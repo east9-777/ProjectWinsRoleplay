@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: Player/Character/Main.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  All rights reserved.
  *
@@ -143,7 +140,7 @@ PUBLIC:Character_OnCharLoaded(playerid, charDBID) {
     ResetPlayerMoneyVisual(playerid);
     GivePlayerMoney(playerid, money);
 
-    SpawnLocation_Show(playerid, x, y, z, rotZ, interior, world); 
+    SpawnLocation_Show(playerid, x, y, z, rotZ, interior, world);
 
     /* -------------------------------- Server Message -------------------------------- */
 
@@ -241,9 +238,9 @@ CMD:personagem(playerid) {
         GetPlayerPos(playerid, x, y, z);
 
         format(gHugeBuffer, kHugeBufferLength, "* %s entrou no menu de personagem.", gPlayers[playerid][sPlayer_CharName]);
-        Chat_SendLocal(COLOUR_WINS, gHugeBuffer, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));    
+        Chat_SendLocal(COLOUR_WINS, gHugeBuffer, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));
     }
-    
+
     SaveCommonData(playerid);
     CallLocalFunction("OnPlayerCharUnloaded", "i", playerid);
 

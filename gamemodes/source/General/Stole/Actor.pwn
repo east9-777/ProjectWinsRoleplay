@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: General/Stole/Actor.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  All rights reserved.
  *
@@ -79,7 +76,7 @@ static ActorAssault_Progress(playerid, percent, instanceID) {
     if (percent < 100) {
         if (gInstances[instanceID][sActorAssault_Percent] < 30 && percent >= 30)
             ApplyDynamicActorAnimation(gInstances[instanceID][sActorAssault_ActorID], "SHOP", "SHP_Rob_GiveCash", 4.1, true, false, false, true, 0);
-    
+
         gInstances[instanceID][sActorAssault_Percent] = percent;
 
         return 1;

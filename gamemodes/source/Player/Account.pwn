@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: Player/Account.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  TextDraw Copyright © Amós Henrique <amosarruda363@gmail.com>.
  *  All rights reserved.
@@ -42,7 +39,7 @@ PUBLIC:Account_OnLoadedCredentials(playerid) {
 
     for (new i; i < sizeof gPTDs[]; ++i)
         PlayerTextDrawShow(playerid, gPTDs[playerid][i]);
-    
+
     SelectTextDraw(playerid, COLOUR_WINS);
 }
 
@@ -670,7 +667,7 @@ static CreateTDs(playerid, bool:forLogin = false) {
         gPTDs[playerid][46] = CreatePlayerTextDraw(playerid, 381.997, 250.500, "Entrar");
     else
         gPTDs[playerid][46] = CreatePlayerTextDraw(playerid, 381.997, 250.500, "Registrar");
-    
+
     PlayerTextDrawLetterSize(playerid, gPTDs[playerid][46], 0.150, 0.898);
     PlayerTextDrawTextSize(playerid, gPTDs[playerid][46], 6.000, 118.098);
     PlayerTextDrawAlignment(playerid, gPTDs[playerid][46], TEXT_DRAW_ALIGN_CENTER);

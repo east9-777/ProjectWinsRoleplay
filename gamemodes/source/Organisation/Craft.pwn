@@ -1,8 +1,6 @@
 /*---------------------------------------------------------------------------------------------
- *  File: Organisation/Craft.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
+ *  TextDraw Copyright © Amós Henrique <amosarruda363@gmail.com>.
  *  All rights reserved.
  *
  *  Unauthorized copying of this file, via any medium, is strictly prohibited.
@@ -450,7 +448,7 @@ static SetCentralProduct(playerid, eProductCategory:category, productID) {
     new Float:itemPreviewZoom;
 
     Item_GetPreview(gProducts[category][productID][sProduct_Item], itemPreviewModel, itemPreviewRotX, itemPreviewRotY, itemPreviewRotZ, itemPreviewZoom);
-    
+
     PlayerTextDrawHide(playerid, gPBackgroundTDs[playerid][27]);
     PlayerTextDrawSetPreviewModel(playerid, gPBackgroundTDs[playerid][27], itemPreviewModel);
     PlayerTextDrawSetPreviewRot(playerid, gPBackgroundTDs[playerid][27], itemPreviewRotX, itemPreviewRotY, itemPreviewRotZ, itemPreviewZoom);

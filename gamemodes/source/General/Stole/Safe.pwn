@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: General/Stole/Safe.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  All rights reserved.
  *
@@ -154,7 +151,7 @@ static CorpRepairSafeProgress(playerid, percent, safeID) {
 }
 
 static CorpRepairSafe(playerid, safeID) {
-    ApplyAnimation(playerid, "BOMBER", "BOM_Plant_2Idle", 4.1, true, false, false, false, 0);   
+    ApplyAnimation(playerid, "BOMBER", "BOM_Plant_2Idle", 4.1, true, false, false, false, 0);
     GenericProgressBar_Create(playerid, "Reparando cofre...", 25_000, __addressof(CorpRepairSafeProgress), safeID);
     Notification_Show(playerid, eNotificationKind_Info, "REPARANDO COFRE...");
 }

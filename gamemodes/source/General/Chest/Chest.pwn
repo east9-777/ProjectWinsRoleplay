@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: General/Chest/Chest.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  All rights reserved.
  *

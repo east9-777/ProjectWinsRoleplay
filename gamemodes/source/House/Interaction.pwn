@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: House/Interaction.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  All rights reserved.
  *
@@ -41,7 +38,7 @@ static BuyHouse(playerid, houseID) {
     if (gPlayers[playerid][sPlayer_Money] < gHouses[houseID][sHouse_Price]) {
         PlayerPlaySound(playerid, 1055);
         Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO TEM DINHEIRO SUFICIENTE PARA COMPRAR A CASA");
-    
+
         return;
     }
 

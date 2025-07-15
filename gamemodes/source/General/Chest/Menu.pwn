@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: General/Chest/Menu.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  All rights reserved.
  *
@@ -435,7 +432,7 @@ static UpdateChestSlotTDs(playerid, slotID) {
 
         PlayerTextDrawSetPreviewModel(playerid, gPTDs[playerid][139 + offset], itemPreviewModel);
         PlayerTextDrawSetPreviewRot(playerid, gPTDs[playerid][139 + offset], itemPreviewRotX, itemPreviewRotY, itemPreviewRotZ, itemPreviewZoom);
-    
+
         PlayerTextDrawSetString(playerid, gPTDs[playerid][149 + offset], Item_GetName(item));
         PlayerTextDrawSetString(playerid, gPTDs[playerid][159 + offset], "%dx", gChests[chestID][sChest_Amount][slotID]);
     }

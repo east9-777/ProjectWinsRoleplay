@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: General/Dealership.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  TextDraw Copyright © Amós Henrique <amosarruda363@gmail.com>.
  *  All rights reserved.
@@ -355,7 +352,7 @@ DIALOG:Dealership_PaymentMethod(playerid, response, listitem, const inputtext[])
     if (listitem == 1) {
         if (gPlayers[playerid][sPlayer_Money] < kProducts[productIdx][sProductData_PriceMoney])
             return Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO TEM DINEHIRO SUFICIENTE");
-    
+
         GivePlayerMoney(playerid, -kProducts[productIdx][sProductData_PriceMoney]);
     }
     else {

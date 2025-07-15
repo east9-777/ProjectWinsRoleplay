@@ -1,8 +1,5 @@
 
 /*---------------------------------------------------------------------------------------------
- *  File: General/CityHall.pwn
- *  Created at: 01/06/2025 19:14
- *
  *  Code Copyright © Fabricio Nascimento <fabriciozack344@gmail.com>.
  *  All rights reserved.
  *
@@ -55,7 +52,7 @@ static Interaction_EnterExit(playerid, doorID) {
 static OnPlayerApproachEnterExit(playerid, vehicleid, doorID) {
     if (vehicleid != INVALID_VEHICLE_ID)
         return 1;
-    
+
     static const kDoorsName[][] = {
         "Entrar prefeitura",
         "Sair prefeitura",
@@ -141,14 +138,14 @@ static IssueDocumentProgress(playerid, percent, documentType) {
         return 1;
 
     IssueDocument(playerid, documentType);
-    
+
     return 1;
 }
 
 DIALOG:CityHall_Menu(playerid, response, listitem, inputtext[]) {
     if (!response)
         return 1;
-    
+
     if (listitem == 0) {
         if (gPlayers[playerid][sPlayer_HasRG])
             return Notification_Show(playerid, eNotificationKind_Error, "VOCE JA TEM RG");

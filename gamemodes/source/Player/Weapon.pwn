@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: Player/Weapon.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  All rights reserved.
  *
@@ -122,7 +119,7 @@ hook OnPlayerGiveDamage(playerid, damagedid, Float:amount, WEAPON:weapon, bodyPa
         gPDamageAccum[playerid] = amount;
         gPDamageTs[playerid] = Now();
 
-        Streamer_SetIntData(STREAMER_TYPE_3D_TEXT_LABEL, gPDamageLabel[playerid], E_STREAMER_ATTACHED_PLAYER, damagedid);   
+        Streamer_SetIntData(STREAMER_TYPE_3D_TEXT_LABEL, gPDamageLabel[playerid], E_STREAMER_ATTACHED_PLAYER, damagedid);
 
         format(gHugeBuffer, kHugeBufferLength, "+%.0f", amount);
         UpdateDynamic3DTextLabelText(gPDamageLabel[playerid], 0x55BA48FF, gHugeBuffer);

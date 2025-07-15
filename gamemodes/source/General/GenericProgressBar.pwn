@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: General/GenericProgressBar.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  All rights reserved.
  *
@@ -17,7 +14,7 @@ static m_pTimer[MAX_PLAYERS];
 
 hook OnPlayerConnect(playerid) {
     m_pTimer[playerid] = 0;
-    
+
     return 1;
 }
 

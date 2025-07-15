@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: Maps/PizzeriaLS.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Fabricio Nascimento <fabriciozack344@gmail.com>.
  *  Map Copyright © Amós Henrique <amosarruda363@gmail.com>.
  *  All rights reserved.

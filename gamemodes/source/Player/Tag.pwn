@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: Player/Tag.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  All rights reserved.
  *
@@ -122,7 +119,7 @@ hook OnPlayerLogin(playerid) {
 
     for (new i; i < kPlayer_MaxNumTags; ++i)
         gPTags[playerid][i] = kPlayerTagID_Invalid;
-    
+
     gPCurTagPriority[playerid] = 0;
     gPlayers[playerid][sPlayer_CurTagID] = kPlayerTagID_Invalid;
 
@@ -135,7 +132,7 @@ hook OnPlayerCharUnloaded(playerid) {
 
     for (new i; i < kPlayer_MaxNumTags; ++i)
         gPTags[playerid][i] = kPlayerTagID_Invalid;
-    
+
     gPCurTagPriority[playerid] = 0;
     gPlayers[playerid][sPlayer_CurTagID] = kPlayerTagID_Invalid;
 

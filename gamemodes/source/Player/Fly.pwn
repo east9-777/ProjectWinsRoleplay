@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: Player/Fly.pwn
- *  Created at: 03/06/2025 13:07
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  All rights reserved.
  *

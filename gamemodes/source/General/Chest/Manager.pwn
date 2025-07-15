@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: General/Chest/Manager.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  All rights reserved.
  *
@@ -152,7 +149,7 @@ Chest_Destroy(chestID) {
     DestroyDynamic3DTextLabel(gChests[chestID][sChest_Label]);
 
     Pool_Dealloc(gChestsPool, chestID);
-    
+
     mysql_format(gDBHandle, gQuery, sizeof gQuery, "DELETE FROM Chests WHERE ID=%d", chestID);
     mysql_tquery(gDBHandle, gQuery);
 }

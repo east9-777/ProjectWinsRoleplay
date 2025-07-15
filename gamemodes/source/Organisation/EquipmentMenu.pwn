@@ -1,8 +1,6 @@
 /*---------------------------------------------------------------------------------------------
- *  File: Organisation/EquipmentMenu.pwn
- *  Created at: 22/06/2025 14:05
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
+ *  TextDraw Copyright © Amós Henrique <amosarruda363@gmail.com>.
  *  All rights reserved.
  *
  *  Unauthorized copying of this file, via any medium, is strictly prohibited.

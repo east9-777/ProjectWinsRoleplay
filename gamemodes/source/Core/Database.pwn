@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: Core/Database.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  All rights reserved.
  *
@@ -35,7 +32,7 @@ hook OnGameModeExit() {
 }
 
 public OnQueryError(errorid, const error[], const callback[], const query[], MySQL:handle) {
-    format(gHugeBuffer, kHugeBufferLength, "Ocorreu um erro no banco de dados.\nID: #%d\n```\n%s```", errorid, query); 
+    format(gHugeBuffer, kHugeBufferLength, "Ocorreu um erro no banco de dados.\nID: #%d\n```\n%s```", errorid, query);
 
     new DCC_Embed:embed = DCC_CreateEmbed("Erro no Banco de Dados", gHugeBuffer, .color = 0x0E73FE);
     DCC_SendChannelEmbedMessage(gDCChannelMySQLError, embed, "<@&1279511802488819824>");

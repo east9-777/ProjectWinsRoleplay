@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: General/Damage.pwn
- *  Created at: 01/03/2025 16:35
- *
  *  Code Copyright © Fabricio Nascimento <fabriciozack344@gmail.com>.
  *  All rights reserved.
  *
@@ -18,11 +15,11 @@ new PlayerText:DamageInfo[MAX_PLAYERS][1];
 hook OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart) {
     if (damagedid == INVALID_PLAYER_ID)
         return 1;
-    
+
     if (weaponid == 37 && weaponid == 51)
         return 1;
 
-    
+
     new disperced = Random(5, 15);
 
     new Float:valueX = 320.0 + disperced;
@@ -58,7 +55,7 @@ hook OnPlayerDamage(playerid, issuerid, Float:amount, weaponid, bodypart) {
 
     if (bodypart == 9)
         amount = 50.0;
-    
+
 
     if (playerid == issuerid)
         return 1;
