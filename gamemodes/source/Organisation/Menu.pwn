@@ -10,7 +10,7 @@
 
 static const kMaxMembersPerPage = 10;
 
-static gOrgID[MAX_PLAYERS];
+static gPOrgID[MAX_PLAYERS];
 static gLevelID[MAX_PLAYERS];
 
 static Cache:gMemberListCache[MAX_PLAYERS] = { MYSQL_INVALID_CACHE, ... };
@@ -26,7 +26,7 @@ hook OnPlayerLoginDisconnect(playerid) {
 }
 
 DIALOG:OrgMenu_Info(playerid, response, listitem, inputtext[]) {
-    return ShowMainMenu(playerid, gOrgID[playerid]);
+    return ShowMainMenu(playerid, gPOrgID[playerid]);
 }
 
 DIALOG:OrgMenu_ManageMember(playerid, response, listitem, inputtext[]) {
@@ -46,7 +46,7 @@ DIALOG:OrgMenu_ChangeLevelName(playerid, response, listitem, inputtext[]) {
         return ShowLevelList(playerid);
     }
 
-    new orgID = gOrgID[playerid];
+    new orgID = gPOrgID[playerid];
     new levelID = gLevelID[playerid];
 
     strcopy(gOrganisationsLevels[orgID][levelID][sOrganisationLevel_Name], name);
@@ -62,7 +62,7 @@ DIALOG:OrgMenu_ChangeLevelFlags(playerid, response, listitem, inputtext[]) {
     if (!response)
         return ShowLevelList(playerid);
 
-    new orgID = gOrgID[playerid];
+    new orgID = gPOrgID[playerid];
     new levelID = gLevelID[playerid];
     new flags = gOrganisationsLevels[orgID][levelID][sOrganisationLevel_Flags];
 
@@ -122,75 +122,12 @@ DIALOG:OrgMenu_LevelList(playerid, response, listitem, inputtext[]) {
     ;
 
     if (!response)
-        return ShowMainMenu(playerid, gOrgID[playerid]);
+        return ShowMainMenu(playerid, gPOrgID[playerid]);
 
     gLevelID[playerid] = listitem;
     DialogShow(playerid, OrgMenu_LevelMgr, DIALOG_STYLE_TABLIST, 2, COLOUR_WINS_CODE "WINS Roleplay {FFFFFF}- Menu", kDialogBody, "Selecionar", "Voltar");
 
     return 1;
-}
-
-DIALOG:OrgMenu_Donate(playerid, response, listitem, inputtext[]) {
-    if (!response)
-        return ShowMainMenu(playerid, gOrgID[playerid]);
-
-    new amount;
-
-    if (sscanf(inputtext, "i", amount) || amount < 1)
-        return Notification_Show(playerid, eNotificationKind_Error, "VALOR INVALIDO");
-
-    if (gPlayers[playerid][sPlayer_Money] < amount)
-        return Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO TEM ESSE DINHEIRO");
-
-    new orgID = gOrgID[playerid];
-
-    gOrganisations[orgID][sOrganisation_Money] += amount;
-    GivePlayerMoney(playerid, -amount);
-
-    mysql_format(gDBHandle, gQuery, sizeof gQuery, "UPDATE Orgs SET Money=%d WHERE ID=%d", gOrganisations[orgID][sOrganisation_Money], orgID);
-    mysql_tquery(gDBHandle, gQuery);
-
-    Organisation_SendMessageF(
-        orgID,
-        gOrganisations[orgID][sOrganisation_Colour],
-        "[%s] {00FF00}O jogador {909090}%s{00FF00} doou R$ %s para a organização/corporação.",
-        gOrganisations[orgID][sOrganisation_Name],
-        Character_GetName(playerid),
-        FormatNumberWithDots(amount)
-    );
-
-    return Notification_Show(
-        playerid,
-        eNotificationKind_Success,
-        "VOCE DOOU R$ %s PARA %s",
-        FormatNumberWithDots(amount),
-        ToUpperCase(gOrganisations[orgID][sOrganisation_Name])
-    );
-}
-
-DIALOG:OrgMenu_WithdrawMoney(playerid, response, listitem, inputtext[]) {
-    if (!response)
-        return ShowMainMenu(playerid, gOrgID[playerid]);
-
-    new amount;
-
-    if (sscanf(inputtext, "i", amount) || amount < 1)
-        return Notification_Show(playerid, eNotificationKind_Error, "VALOR INVALIDO");
-
-    new orgID = gOrgID[playerid];
-
-    if (gOrganisations[orgID][sOrganisation_Money] < amount)
-        return Notification_Show(playerid, eNotificationKind_Error, "A ORGANIZACAO/CORPORACAO NAO TEM ESSE DINHEIRO");
-
-    gOrganisations[orgID][sOrganisation_Money] -= amount;
-    GivePlayerMoney(playerid, amount);
-
-    return Notification_Show(
-        playerid,
-        eNotificationKind_Success,
-        "VOCE RETIROU R$ %s",
-        FormatNumberWithDots(amount)
-    );
 }
 
 DIALOG:OrgMenu_Main(playerid, response, listitem, inputtext[]) {
@@ -203,7 +140,7 @@ DIALOG:OrgMenu_Main(playerid, response, listitem, inputtext[]) {
         return 1;
     }
 
-    new orgID = gOrgID[playerid];
+    new orgID = gPOrgID[playerid];
 
     switch (listitem) {
         case 0:
@@ -229,15 +166,10 @@ DIALOG:OrgMenu_Main(playerid, response, listitem, inputtext[]) {
             ShowLevelList(playerid);
         }
 
-        case 3: {
-            DialogShow(playerid, OrgMenu_Donate, DIALOG_STYLE_INPUT, 0, COLOUR_WINS_CODE "WINS Roleplay {FFFFFF}- Doar", "Digite o valor que você deseja doar:", "Confirmar", "Cancelar");
-        }
+        case 3:
+            OrganisationMoneySafe_Open(playerid, orgID);
 
         case 4: {
-            DialogShow(playerid, OrgMenu_WithdrawMoney, DIALOG_STYLE_INPUT, 0, COLOUR_WINS_CODE "WINS Roleplay {FFFFFF}- Doar", "Digite o valor que você deseja retirar. Disponivel: R$ %s.", "Confirmar", "Cancelar", FormatNumberWithDots(gOrganisations[orgID][sOrganisation_Money]));
-        }
-
-        case 5: {
             if (gPlayers[playerid][sPlayer_OrgID] != orgID || gPlayers[playerid][sPlayer_OrgLevel] != kOrganisation_MaxLevels)
                 return Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO TEM PERMISSAO");
 
@@ -265,7 +197,7 @@ static ShowInformation(playerid) {
         "@\t{0086FF}Tipo\t{B1B1B1}%s"
     ;
 
-    new orgID = gOrgID[playerid];
+    new orgID = gPOrgID[playerid];
 
     static creationTime[32];
     static expireTime[32];
@@ -308,7 +240,7 @@ static ShowMemberListCache(playerid) {
     if (end > rows)
         end = rows;
 
-    new orgID = gOrgID[playerid];
+    new orgID = gPOrgID[playerid];
     new charDBID;
     new levelID;
 
@@ -353,7 +285,7 @@ static LoadMemberListAndShow(playerid) {
         gDBHandle,
         gQuery, sizeof gQuery,
         "SELECT ID, Name, OrgLevel FROM Characters WHERE OrgID=%d",
-        gOrgID[playerid]
+        gPOrgID[playerid]
     );
 
     mysql_tquery(gDBHandle, gQuery, "OrganisationMenu_OnMbrListLoaded", "i", playerid);
@@ -368,7 +300,7 @@ static ShowLevelFlagsList(playerid) {
         "@\t{%s}Remover itens\t "
     ;
 
-    new orgID = gOrgID[playerid];
+    new orgID = gPOrgID[playerid];
     new levelID = gLevelID[playerid];
     new flags = gOrganisationsLevels[orgID][levelID][sOrganisationLevel_Flags];
 
@@ -400,7 +332,7 @@ static ShowLevelFlagsList(playerid) {
 }
 
 static ShowLevelList(playerid) {
-    new orgID = gOrgID[playerid];
+    new orgID = gPOrgID[playerid];
 
     gHugeBuffer[0] = EOS;
 
@@ -417,7 +349,7 @@ static ShowMainMenu(playerid, orgID) {
         "@\t{0086FF}Informações\t \n"       \
         "@\t{0086FF}Gerenciar membros\t \n" \
         "@\t{0086FF}Gerenciar cargos\t \n"  \
-        "@\t{0086FF}Doar dinheiro\t \n"     \
+        "@\t{0086FF}Cofre\t \n"             \
     ;
 
     new elementCount = 4;
@@ -427,15 +359,14 @@ static ShowMainMenu(playerid, orgID) {
     if (gPlayers[playerid][sPlayer_OrgLevel] == kOrganisation_MaxLevels && gPlayers[playerid][sPlayer_OrgID] == orgID) {
         strcat(
             gHugeBuffer,
-            "@\t{0086FF}Retirar o dinheiro\t \n" \
             "@\t{0086FF}Renovar\t ",
             kHugeBufferLength
         );
 
-        elementCount += 2;
+        elementCount += 1;
     }
 
-    gOrgID[playerid] = orgID;
+    gPOrgID[playerid] = orgID;
     DialogShow(playerid, OrgMenu_Main, DIALOG_STYLE_TABLIST, elementCount, COLOUR_WINS_CODE "WINS Roleplay {FFFFFF}- Menu", gHugeBuffer, "Selecionar", "Fechar");
 
     return 1;
