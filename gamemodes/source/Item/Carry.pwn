@@ -11,6 +11,8 @@
 
 #include <YSI\YSI_Coding\y_hooks>
 
+// TODO: Remove inventory dependency.
+
 static gPItemAccSlot[MAX_PLAYERS];
 static gPInventorySlot[MAX_PLAYERS];
 

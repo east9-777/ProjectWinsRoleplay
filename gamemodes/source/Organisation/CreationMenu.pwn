@@ -16,6 +16,10 @@ static bool:gIsSpawnLocationSelected;
 static bool:gIsMenuLocationSelected;
 static bool:gIsChestLocationSelected;
 static bool:gIsTableLocationSelected;
+static bool:gIsUniformLocationSelected;
+static bool:gIsVehMenuLocationSelected;
+static bool:gIsVehSpawnLocationSelected;
+static bool:gIsTimeClockLocationSelected;
 static bool:gIsColourSelected;
 static Float:gChestLocation[4];
 static gPlayerID = INVALID_PLAYER_ID;
@@ -41,6 +45,10 @@ static ResetPrototype() {
     gIsMenuLocationSelected = false;
     gIsChestLocationSelected = false;
     gIsTableLocationSelected = false;
+    gIsUniformLocationSelected = false;
+    gIsVehMenuLocationSelected = false;
+    gIsVehSpawnLocationSelected = false;
+    gIsTimeClockLocationSelected = false;
     gIsColourSelected = false;
 }
 
@@ -77,8 +85,17 @@ static bool:CheckPrototype() {
     if (gPrototype[sOrganisation_ExpireDuration] == Days:0)
         return false;
 
-    if (!gIsSpawnLocationSelected || !gIsMenuLocationSelected || !gIsChestLocationSelected || !gIsTableLocationSelected || !gIsColourSelected)
+    if (!gIsSpawnLocationSelected || !gIsMenuLocationSelected || !gIsChestLocationSelected || !gIsColourSelected)
         return false;
+
+    if (OrganisationKind_IsCriminal(gPrototype[sOrganisation_Kind])) {
+        if (!gIsTableLocationSelected)
+            return false;
+    }
+    else {
+        if (!gIsUniformLocationSelected || !gIsVehMenuLocationSelected || !gIsVehSpawnLocationSelected || !gIsTimeClockLocationSelected)
+            return false;
+    }
 
     return true;
 }
@@ -292,6 +309,41 @@ DIALOG:OrgCreationMenu_Option(playerid, response, listitem, inputtext[]) {
                 Menu_ShowTaskSelector(playerid);
         }
     }
+    else {
+        switch (listitem) {
+            case 10: {
+                gIsTableLocationSelected = true;
+                GetPlayerPos(playerid, gPrototype[sOrganisation_EquipmentLocation][0], gPrototype[sOrganisation_EquipmentLocation][1], gPrototype[sOrganisation_EquipmentLocation][2]);
+                GetPlayerFacingAngle(playerid, gPrototype[sOrganisation_EquipmentLocation][3]);
+                Menu_ShowMainMenu(playerid);
+            }
+
+            case 11: {
+                gIsTimeClockLocationSelected = true;
+                GetPlayerPos(playerid, gPrototype[sOrganisation_TimeClockLoc][0], gPrototype[sOrganisation_TimeClockLoc][1], gPrototype[sOrganisation_TimeClockLoc][2]);
+                Menu_ShowMainMenu(playerid);
+            }
+
+            case 12: {
+                gIsUniformLocationSelected = true;
+                GetPlayerPos(playerid, gPrototype[sOrganisation_UniformLoc][0], gPrototype[sOrganisation_UniformLoc][1], gPrototype[sOrganisation_UniformLoc][2]);
+                Menu_ShowMainMenu(playerid);
+            }
+
+            case 13: {
+                gIsVehMenuLocationSelected = true;
+                GetPlayerPos(playerid, gPrototype[sOrganisation_VehicleMenuLoc][0], gPrototype[sOrganisation_VehicleMenuLoc][1], gPrototype[sOrganisation_VehicleMenuLoc][2]);
+                Menu_ShowMainMenu(playerid);
+            }
+
+            case 14: {
+                gIsVehSpawnLocationSelected = true;
+                GetPlayerPos(playerid, gPrototype[sOrganisation_VehicleSpawnLoc][0], gPrototype[sOrganisation_VehicleSpawnLoc][1], gPrototype[sOrganisation_VehicleSpawnLoc][2]);
+                GetPlayerFacingAngle(playerid, gPrototype[sOrganisation_VehicleSpawnLoc][3]);
+                Menu_ShowMainMenu(playerid);
+            }
+        }
+    }
 
     return 1;
 }
@@ -384,6 +436,23 @@ static Menu_ShowMainMenu(playerid) {
         );
 
         elementCount += 2;
+    }
+    else {
+        strcatf(
+            gHugeBuffer, kHugeBufferLength,
+            "\n@\t{0086FF}Equipar armamento\t{B1B1B1}%s\n" \
+            "\n@\t{0086FF}Bater cartão\t{B1B1B1}%s\n"      \
+            "\n@\t{0086FF}Equipar farda\t{B1B1B1}%s\n"     \
+            "\n@\t{0086FF}Menu de veículos\t{B1B1B1}%s\n"  \
+            "\n@\t{0086FF}Spawn de veículos\t{B1B1B1}%s",
+            !gIsTableLocationSelected ? "Clique para definir" : "Definido",
+            !gIsTimeClockLocationSelected ? "Clique para definir" : "Definido",
+            !gIsUniformLocationSelected ? "Clique para definir" : "Definido",
+            !gIsVehMenuLocationSelected ? "Clique para definir" : "Definido",
+            !gIsVehSpawnLocationSelected ? "Clique para definir" : "Definido"
+        );
+
+        elementCount += 5;
     }
 
     DialogShow(playerid, OrgCreationMenu_Option, DIALOG_STYLE_TABLIST, elementCount, COLOUR_WINS_CODE "WINS Roleplay {FFFFFF}- Criar Organização", gHugeBuffer, "Selecionar", "Fechar");

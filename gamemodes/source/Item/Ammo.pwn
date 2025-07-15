@@ -25,8 +25,9 @@ static const kNames[][] = {
     "Municao de Rifle Longo"
 };
 
-ItemAmmo_Use(playerid, slotID, itemID, amount) {
-    #pragma unused slotID
+ItemAmmo_Use(playerid, itemID, amount, callerID, callerData) {
+    #pragma unused callerID
+    #pragma unused callerData
 
     static const kAmmoWeaponSlot[] = {
         2,
@@ -40,7 +41,7 @@ ItemAmmo_Use(playerid, slotID, itemID, amount) {
     new ammo;
 
     GetPlayerWeaponData(playerid, kAmmoWeaponSlot[itemID], weapon, ammo);
- 
+
     if (ammo == 0) {
         Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO TEM UMA ARMA QUE POSSA LIDAR COM ESSE TIPO DE MUNICAO");
         return 0;

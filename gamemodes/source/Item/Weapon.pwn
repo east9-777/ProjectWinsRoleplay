@@ -9,8 +9,9 @@
  *  Proprietary and confidential. Any use of this file requires permission from the authors.
  *--------------------------------------------------------------------------------------------*/
 
-ItemWeapon_Use(playerid, slotID, itemID, amount) {
-    #pragma unused slotID
+ItemWeapon_Use(playerid, itemID, amount, callerID, callerData) {
+    #pragma unused callerID
+    #pragma unused callerData
 
     if (amount > 1) {
         Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO PODE EQUIPAR MAIS DE UMA ARMA");
@@ -30,7 +31,7 @@ ItemWeapon_Use(playerid, slotID, itemID, amount) {
         }
 
         GivePlayerWeapon(playerid, itemID, 0);
-        Inventory_AddItem(playerid, Item_Create(eItemClassID_Weapon, curWeapon), 1);        
+        Inventory_AddItem(playerid, Item_Create(eItemClassID_Weapon, curWeapon), 1);
         Notification_Show(playerid, eNotificationKind_Info, "A ARMA ANTERIOR FOI GUARDADA");
     }
     else {

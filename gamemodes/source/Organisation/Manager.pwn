@@ -11,6 +11,17 @@
 
 #include <YSI\YSI_Coding\y_hooks>
 
+hook SaveAll() {
+    p1foreach(new orgID : gOrganisationsPool) {
+        if (OrganisationKind_IsCriminal(gOrganisations[orgID][sOrganisation_Kind]))
+            continue;
+
+        Organisation_SaveEquipment(orgID);
+    }
+
+    return 1;
+}
+
 static Organisation_InitLevel(orgID, levelID, const name[], flags) {
     strcopy(gOrganisationsLevels[orgID][levelID][sOrganisationLevel_Name], name);
     gOrganisationsLevels[orgID][levelID][sOrganisationLevel_Flags] = flags;
@@ -22,11 +33,11 @@ Organisation_Create(const data[sOrganisation]) {
     if (orgID == POOL_INVALID_VAL)
         return kOrganisation_InvalidID;
 
-    Organisation_InitLevel(orgID, 0, "Cargo A", kOrganisationLevelFlag_RepairSafe);
-    Organisation_InitLevel(orgID, 1, "Cargo B", kOrganisationLevelFlag_RepairSafe | kOrganisationLevelFlag_AddItemToChest);
-    Organisation_InitLevel(orgID, 2, "Cargo C", kOrganisationLevelFlag_RepairSafe | kOrganisationLevelFlag_AddItemToChest);
-    Organisation_InitLevel(orgID, 3, "Cargo D", kOrganisationLevelFlag_RepairSafe | kOrganisationLevelFlag_Invite | kOrganisationLevelFlag_Promote | kOrganisationLevelFlag_AddItemToChest | kOrganisationLevelFlag_RemoveItemFromChest);
-    Organisation_InitLevel(orgID, 4, "Cargo E", kOrganisationLevelFlag_RepairSafe | kOrganisationLevelFlag_Invite | kOrganisationLevelFlag_Promote | kOrganisationLevelFlag_Remove | kOrganisationLevelFlag_AddItemToChest | kOrganisationLevelFlag_RemoveItemFromChest);
+    Organisation_InitLevel(orgID, 0, "Default 0", kOrganisationLevelFlag_RepairSafe);
+    Organisation_InitLevel(orgID, 1, "Default 1", kOrganisationLevelFlag_RepairSafe | kOrganisationLevelFlag_AddItemToChest);
+    Organisation_InitLevel(orgID, 2, "Default 2", kOrganisationLevelFlag_RepairSafe | kOrganisationLevelFlag_AddItemToChest);
+    Organisation_InitLevel(orgID, 3, "Default 3", kOrganisationLevelFlag_RepairSafe | kOrganisationLevelFlag_Invite | kOrganisationLevelFlag_Promote | kOrganisationLevelFlag_AddItemToChest | kOrganisationLevelFlag_RemoveItemFromChest);
+    Organisation_InitLevel(orgID, 4, "Default 4", kOrganisationLevelFlag_RepairSafe | kOrganisationLevelFlag_Invite | kOrganisationLevelFlag_Promote | kOrganisationLevelFlag_Remove | kOrganisationLevelFlag_AddItemToChest | kOrganisationLevelFlag_RemoveItemFromChest);
 
     gOrganisations[orgID][sOrganisation_IsActive] = true;
     gOrganisations[orgID][sOrganisation_Kind] = data[sOrganisation_Kind];
@@ -42,6 +53,10 @@ Organisation_Create(const data[sOrganisation]) {
     memcpy(_:gOrganisations[orgID][sOrganisation_MenuLocation], _:data[sOrganisation_MenuLocation], 0, 3 * 4);
     memcpy(_:gOrganisations[orgID][sOrganisation_SpawnLocation], _:data[sOrganisation_SpawnLocation], 0, 4 * 4);
     memcpy(_:gOrganisations[orgID][sOrganisation_TableLocation], _:data[sOrganisation_TableLocation], 0, 4 * 4);
+    memcpy(_:gOrganisations[orgID][sOrganisation_VehicleMenuLoc], _:data[sOrganisation_VehicleMenuLoc], 0, 3 * 4);
+    memcpy(_:gOrganisations[orgID][sOrganisation_VehicleSpawnLoc], _:data[sOrganisation_VehicleSpawnLoc], 0, 4 * 4);
+    memcpy(_:gOrganisations[orgID][sOrganisation_TimeClockLoc], _:data[sOrganisation_TimeClockLoc], 0, 3 * 4);
+    memcpy(_:gOrganisations[orgID][sOrganisation_UniformLoc], _:data[sOrganisation_UniformLoc], 0, 3 * 4);
 
     for (new i; i < kOrganisation_MaxMembers; ++i)
         gOrganisations[orgID][sOrganisation_OnlineMembers][i] = INVALID_PLAYER_ID;
@@ -61,8 +76,8 @@ Organisation_Create(const data[sOrganisation]) {
         gDBHandle,
         gQuery, sizeof gQuery,
 
-        "INSERT INTO Orgs (ID,Name,Colour,Price,CreationTs,ExpireTs,ExpireDur,Kind,Tasks,ChestID,MenuX,MenuY,MenuZ,SpawnX,SpawnY,SpawnZ,SpawnR,TableX,TableY,TableZ,TableR) " \
-        "VALUES (%d,'%e',%d,%d,%d,%d,%d,%d,%d,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f)",
+        "INSERT INTO Orgs (ID,Name,Colour,Price,CreationTs,ExpireTs,ExpireDur,Kind,Tasks,ChestID,MenuX,MenuY,MenuZ,SpawnX,SpawnY,SpawnZ,SpawnR,TableX,TableY,TableZ,TableR,VehMenuX,VehMenuY,VehMenuZ,VehSpawnX,VehSpawnY,VehSpawnZ,VehSpawnR,TimeClockX,TimeClockY,TimeClockZ,UniformX,UniformY,UniformZ) " \
+        "VALUES (%d,'%e',%d,%d,%d,%d,%d,%d,%d,%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f)",
 
         orgID,
         gOrganisations[orgID][sOrganisation_Name],
@@ -84,7 +99,20 @@ Organisation_Create(const data[sOrganisation]) {
         gOrganisations[orgID][sOrganisation_TableLocation][0],
         gOrganisations[orgID][sOrganisation_TableLocation][1],
         gOrganisations[orgID][sOrganisation_TableLocation][2],
-        gOrganisations[orgID][sOrganisation_TableLocation][3]
+        gOrganisations[orgID][sOrganisation_TableLocation][3],
+        gOrganisations[orgID][sOrganisation_VehicleMenuLoc][0],
+        gOrganisations[orgID][sOrganisation_VehicleMenuLoc][1],
+        gOrganisations[orgID][sOrganisation_VehicleMenuLoc][2],
+        gOrganisations[orgID][sOrganisation_VehicleSpawnLoc][0],
+        gOrganisations[orgID][sOrganisation_VehicleSpawnLoc][1],
+        gOrganisations[orgID][sOrganisation_VehicleSpawnLoc][2],
+        gOrganisations[orgID][sOrganisation_VehicleSpawnLoc][3],
+        gOrganisations[orgID][sOrganisation_TimeClockLoc][0],
+        gOrganisations[orgID][sOrganisation_TimeClockLoc][1],
+        gOrganisations[orgID][sOrganisation_TimeClockLoc][2],
+        gOrganisations[orgID][sOrganisation_UniformLoc][0],
+        gOrganisations[orgID][sOrganisation_UniformLoc][1],
+        gOrganisations[orgID][sOrganisation_UniformLoc][2]
     );
 
     mysql_tquery(gDBHandle, gQuery);
@@ -126,6 +154,11 @@ Organisation_Create(const data[sOrganisation]) {
 
     mysql_tquery(gDBHandle, gQuery);
 
+    if (!OrganisationKind_IsCriminal(gOrganisations[orgID][sOrganisation_Kind])) {
+        mysql_format(gDBHandle, gQuery, sizeof gQuery, "INSERT INTO OrgEquipment (ID) VALUES (%d)", orgID);
+        mysql_tquery(gDBHandle, gQuery);
+    }
+
     Organisations_UpdateLists();
 
     return orgID;
@@ -159,6 +192,11 @@ Organisation_Destroy(orgID) {
 
     mysql_format(gDBHandle, gQuery, sizeof gQuery, "DELETE FROM OrgsLevels WHERE ID BETWEEN %d AND %d", orgID * kOrganisation_MaxLevels, orgID * kOrganisation_MaxLevels + kOrganisation_MaxLevels - 1);
     mysql_tquery(gDBHandle, gQuery);
+
+    if (!OrganisationKind_IsCriminal(gOrganisations[orgID][sOrganisation_Kind])) {
+        mysql_format(gDBHandle, gQuery, sizeof gQuery, "DELETE FROM OrgEquipment WHERE ID=%d", orgID);
+        mysql_tquery(gDBHandle, gQuery);
+    }
 
     Pool_Dealloc(gOrganisationsPool, orgID);
 
@@ -208,59 +246,6 @@ Organisation_Reset(orgID) {
     Organisation_CreateMenu(orgID);
 
     Organisations_UpdateLists();
-}
-
-static Organisation_CreateMenu(orgID) {
-    gOrganisations[orgID][sOrganisation_MenuPickup] = CreateDynamicPickup(
-        1314,
-        1,
-        gOrganisations[orgID][sOrganisation_MenuLocation][0],
-        gOrganisations[orgID][sOrganisation_MenuLocation][1],
-        gOrganisations[orgID][sOrganisation_MenuLocation][2],
-        0
-    );
-
-    format(
-        gHugeBuffer,
-        kHugeBufferLength,
-        "%s {B1B1B1}ID: %d\n{FFFFFF}Dono: {B1B1B1}%s\n{FFFFFF}Pressione {909090}[Y]{FFFFFF} para abrir o menu da %s",
-        gOrganisations[orgID][sOrganisation_Name],
-        orgID,
-        gOrganisations[orgID][sOrganisation_OwnerName],
-        OrganisationKind_IsCriminal(gOrganisations[orgID][sOrganisation_Kind]) ? "organização" : "corporação"
-    );
-
-    gOrganisations[orgID][sOrganisation_MenuTextLabel] = CreateDynamic3DTextLabel(
-        gHugeBuffer,
-        gOrganisations[orgID][sOrganisation_Colour],
-        gOrganisations[orgID][sOrganisation_MenuLocation][0],
-        gOrganisations[orgID][sOrganisation_MenuLocation][1],
-        gOrganisations[orgID][sOrganisation_MenuLocation][2],
-        5.0,
-        .worldid = 0
-    );
-
-    Interactable_Register(__addressof(OrganisationMenu_OnPlayerApproachIntbl), STREAMER_TYPE_3D_TEXT_LABEL, gOrganisations[orgID][sOrganisation_MenuTextLabel], orgID);    
-}
-
-static Organisation_DestroyMenu(orgID) {
-    DestroyDynamicPickup(gOrganisations[orgID][sOrganisation_MenuPickup]);
-    DestroyDynamic3DTextLabel(gOrganisations[orgID][sOrganisation_MenuTextLabel]);   
-}
-
-Organisation_CreateEntities(orgID) {
-    Organisation_CreateMenu(orgID);
-    Organisation_CreateTable(orgID);
-}
-
-Organisation_DestroyEntities(orgID) {
-    Organisation_DestroyMenu(orgID);
-    Organisation_DestroyTable(orgID);
-}
-
-Organisation_UpdateEntities(orgID) {
-    Organisation_DestroyMenu(orgID);
-    Organisation_CreateMenu(orgID);
 }
 
 Organisation_AddMember(orgID, playerid, levelID) {
@@ -419,6 +404,174 @@ Organisations_UpdateLists() {
         }
     }
 }
+
+/* ---------------------------------------------------------------- */
+
+Organisation_CreateEntities(orgID) {
+    Organisation_CreateMenu(orgID);
+
+    if (OrganisationKind_IsCriminal(gOrganisations[orgID][sOrganisation_Kind]))
+        Organisation_CreateCriminalEntities(orgID);
+    else
+        Organisation_CreateNonCriminalEntities(orgID);
+}
+
+Organisation_DestroyEntities(orgID) {
+    Organisation_DestroyMenu(orgID);
+
+    if (OrganisationKind_IsCriminal(gOrganisations[orgID][sOrganisation_Kind]))
+        Organisation_DestroyCriminalEntities(orgID);
+    else
+        Organisation_DestroyNonCriminalEntities(orgID);
+}
+
+Organisation_UpdateEntities(orgID) {
+    Organisation_DestroyMenu(orgID);
+    Organisation_CreateMenu(orgID);
+}
+
+static Organisation_CreateMenu(orgID) {
+    gOrganisations[orgID][sOrganisation_MenuPickup] = CreateDynamicPickup(
+        1314,
+        1,
+        gOrganisations[orgID][sOrganisation_MenuLocation][0],
+        gOrganisations[orgID][sOrganisation_MenuLocation][1],
+        gOrganisations[orgID][sOrganisation_MenuLocation][2],
+        0
+    );
+
+    format(
+        gHugeBuffer,
+        kHugeBufferLength,
+        "%s {B1B1B1}ID: %d\n{FFFFFF}Dono: {B1B1B1}%s\n{FFFFFF}Pressione {909090}[Y]{FFFFFF} para abrir o menu da %s",
+        gOrganisations[orgID][sOrganisation_Name],
+        orgID,
+        gOrganisations[orgID][sOrganisation_OwnerName],
+        OrganisationKind_IsCriminal(gOrganisations[orgID][sOrganisation_Kind]) ? "organização" : "corporação"
+    );
+
+    gOrganisations[orgID][sOrganisation_MenuTextLabel] = CreateDynamic3DTextLabel(
+        gHugeBuffer,
+        gOrganisations[orgID][sOrganisation_Colour],
+        gOrganisations[orgID][sOrganisation_MenuLocation][0],
+        gOrganisations[orgID][sOrganisation_MenuLocation][1],
+        gOrganisations[orgID][sOrganisation_MenuLocation][2],
+        5.0,
+        .worldid = 0
+    );
+
+    Interactable_Register(__addressof(OrganisationMenu_OnPlayerApproachIntbl), STREAMER_TYPE_3D_TEXT_LABEL, gOrganisations[orgID][sOrganisation_MenuTextLabel], orgID);
+}
+
+static Organisation_DestroyMenu(orgID) {
+    DestroyDynamicPickup(gOrganisations[orgID][sOrganisation_MenuPickup]);
+    DestroyDynamic3DTextLabel(gOrganisations[orgID][sOrganisation_MenuTextLabel]);
+}
+
+static Organisation_CreateCriminalEntities(orgID) {
+    Organisation_CreateTable(orgID);
+}
+
+static Organisation_DestroyCriminalEntities(orgID) {
+    Organisation_DestroyTable(orgID);
+}
+
+static Organisation_CreateNonCriminalEntities(orgID) {
+    gOrganisations[orgID][sOrganisation_EquipmentPickup] = CreateDynamicPickup(
+        334,
+        1,
+        gOrganisations[orgID][sOrganisation_EquipmentLocation][0],
+        gOrganisations[orgID][sOrganisation_EquipmentLocation][1],
+        gOrganisations[orgID][sOrganisation_EquipmentLocation][2],
+        0
+    );
+
+    gOrganisations[orgID][sOrganisation_VehicleMenuPickup] = CreateDynamicPickup(
+        11746,
+        1,
+        gOrganisations[orgID][sOrganisation_VehicleMenuLoc][0],
+        gOrganisations[orgID][sOrganisation_VehicleMenuLoc][1],
+        gOrganisations[orgID][sOrganisation_VehicleMenuLoc][2],
+        0
+    );
+
+    gOrganisations[orgID][sOrganisation_TimeClockPickup] = CreateDynamicPickup(
+        1581,
+        1,
+        gOrganisations[orgID][sOrganisation_TimeClockLoc][0],
+        gOrganisations[orgID][sOrganisation_TimeClockLoc][1],
+        gOrganisations[orgID][sOrganisation_TimeClockLoc][2],
+        0
+    );
+
+    gOrganisations[orgID][sOrganisation_UniformPickup] = CreateDynamicPickup(
+        1275,
+        1,
+        gOrganisations[orgID][sOrganisation_UniformLoc][0],
+        gOrganisations[orgID][sOrganisation_UniformLoc][1],
+        gOrganisations[orgID][sOrganisation_UniformLoc][2],
+        0
+    );
+
+    Interactable_Register(__addressof(OrganisationEquipment_OnPlayerApproachIntbl), STREAMER_TYPE_PICKUP, gOrganisations[orgID][sOrganisation_EquipmentPickup], orgID);
+}
+
+static Organisation_DestroyNonCriminalEntities(orgID) {
+    DestroyDynamicPickup(gOrganisations[orgID][sOrganisation_EquipmentPickup]);
+    DestroyDynamicPickup(gOrganisations[orgID][sOrganisation_VehicleMenuPickup]);
+    DestroyDynamicPickup(gOrganisations[orgID][sOrganisation_TimeClockPickup]);
+    DestroyDynamicPickup(gOrganisations[orgID][sOrganisation_UniformPickup]);
+}
+
+/* ---------------------------------------------------------------- */
+
+static Organisation_SaveEquipment(orgID) {
+    mysql_format(
+        gDBHandle,
+        gQuery, sizeof gQuery,
+
+        "UPDATE OrgEquipment SET "  \
+            "I0=%d,A0=%d,"          \
+            "I1=%d,A1=%d,"          \
+            "I2=%d,A2=%d,"          \
+            "I3=%d,A3=%d,"          \
+            "I4=%d,A4=%d,"          \
+            "I5=%d,A5=%d,"          \
+            "I6=%d,A6=%d,"          \
+            "I7=%d,A7=%d,"          \
+            "I8=%d,A8=%d,"          \
+            "I9=%d,A9=%d,"          \
+            "I10=%d,A10=%d,"        \
+            "I11=%d,A11=%d,"        \
+            "I12=%d,A12=%d,"        \
+            "I13=%d,A13=%d,"        \
+            "I14=%d,A14=%d,"        \
+            "I15=%d,A15=%d "        \
+        "WHERE ID=%d",
+
+        gOrganisationsEquipment[orgID][0][0], gOrganisationsEquipment[orgID][0][1],
+        gOrganisationsEquipment[orgID][1][0], gOrganisationsEquipment[orgID][1][1],
+        gOrganisationsEquipment[orgID][2][0], gOrganisationsEquipment[orgID][2][1],
+        gOrganisationsEquipment[orgID][3][0], gOrganisationsEquipment[orgID][3][1],
+        gOrganisationsEquipment[orgID][4][0], gOrganisationsEquipment[orgID][4][1],
+        gOrganisationsEquipment[orgID][5][0], gOrganisationsEquipment[orgID][5][1],
+        gOrganisationsEquipment[orgID][6][0], gOrganisationsEquipment[orgID][6][1],
+        gOrganisationsEquipment[orgID][7][0], gOrganisationsEquipment[orgID][7][1],
+        gOrganisationsEquipment[orgID][8][0], gOrganisationsEquipment[orgID][8][1],
+        gOrganisationsEquipment[orgID][9][0], gOrganisationsEquipment[orgID][9][1],
+        gOrganisationsEquipment[orgID][10][0], gOrganisationsEquipment[orgID][10][1],
+        gOrganisationsEquipment[orgID][11][0], gOrganisationsEquipment[orgID][11][1],
+        gOrganisationsEquipment[orgID][12][0], gOrganisationsEquipment[orgID][12][1],
+        gOrganisationsEquipment[orgID][13][0], gOrganisationsEquipment[orgID][13][1],
+        gOrganisationsEquipment[orgID][14][0], gOrganisationsEquipment[orgID][14][1],
+        gOrganisationsEquipment[orgID][15][0], gOrganisationsEquipment[orgID][15][1],
+        orgID
+    );
+
+    mysql_tquery(gDBHandle, gQuery);
+}
+
+/* ---------------------------------------------------------------- */
 
 hook OnChangeHour(Timestamp:now, hour) {
     if (hour != 0)

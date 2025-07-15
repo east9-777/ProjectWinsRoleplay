@@ -9,12 +9,17 @@
  *  Proprietary and confidential. Any use of this file requires permission from the authors.
  *--------------------------------------------------------------------------------------------*/
 
-ItemSkin_Use(playerid, slotID, itemID, amount) {
+ItemSkin_Use(playerid, itemID, amount, callerID, callerData) {
     #pragma unused amount
+
+    if (callerID != 1) {
+        Notification_Show(playerid, eNotificationKind_Error, "A SKIN SO PODE SER ALTERADA SE VIER DO INVENTARIO");
+        return 0;
+    }
 
     new currentSkinID = gPlayers[playerid][sPlayer_Skin];
 
-    if (gPInventoryItemsAmount[playerid][slotID] > 1) {
+    if (gPInventoryItemsAmount[playerid][callerData] > 1) {
         if (Inventory_AddItem(playerid, Item_Create(eItemClassID_Skin, currentSkinID), 1) == kInventorySlot_InvalidID) {
             Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO PODE TROCAR DE ROUPA SE NAO TIVER ESPACO PARA GUARDAR AS ROUPAS ATUAIS");
             return 0;
@@ -26,7 +31,7 @@ ItemSkin_Use(playerid, slotID, itemID, amount) {
     }
 
     SetPlayerSkin(playerid, itemID);
-    InventorySlot_Set(playerid, slotID, Item_Create(eItemClassID_Skin, currentSkinID), 1);
+    InventorySlot_Set(playerid, callerData, Item_Create(eItemClassID_Skin, currentSkinID), 1);
 
     return 0;
 }

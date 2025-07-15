@@ -185,7 +185,7 @@ CMD:cracudo(playerid, params[]) {
     GetPlayerFacingAngle(playerid, rz);
 
     if (sscanf(params, "i", modelID))
-        return SendClientMessage(playerid, COLOUR_ERROR, "> Use: /cracudo [Skin ID]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /cracudo [Skin ID]");
 
     Crackhead_Create(modelID, x, y, z, rz);
     printf("Crackhead_Create(%d, %.2f, %.2f, %.2f, %.2f);", modelID, x, y, z, rz);
@@ -197,7 +197,7 @@ CMD:delcracudo(playerid, params[]) {
     new crackheadID;
 
     if (sscanf(params, "i", crackheadID))
-        return SendClientMessage(playerid, COLOUR_ERROR, "> Use: /delcracudo [Cracudo ID]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /delcracudo [Cracudo ID]");
 
     Crackhead_Destroy(crackheadID);
     printf("Crackhead_Destroy(%d);", crackheadID);

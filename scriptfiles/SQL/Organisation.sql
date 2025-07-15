@@ -35,11 +35,32 @@ CREATE TABLE IF NOT EXISTS `Orgs` (
     `SpawnZ` FLOAT NOT NULL,
     `SpawnR` FLOAT NOT NULL,
 
-    -- Table location.
+    -- Table/Armament location.
     `TableX` FLOAT NOT NULL,
     `TableY` FLOAT NOT NULL,
     `TableZ` FLOAT NOT NULL,
-    `TableR` FLOAT NOT NULL
+    `TableR` FLOAT NOT NULL,
+
+    -- Vehicle menu location.
+    `VehMenuX` FLOAT NOT NULL,
+    `VehMenuY` FLOAT NOT NULL,
+    `VehMenuZ` FLOAT NOT NULL,
+
+    -- Vehicle spawn location.
+    `VehSpawnX` FLOAT NOT NULL,
+    `VehSpawnY` FLOAT NOT NULL,
+    `VehSpawnZ` FLOAT NOT NULL,
+    `VehSpawnR` FLOAT NOT NULL,
+
+    -- Time clock location.
+    `TimeClockX` FLOAT NOT NULL,
+    `TimeClockY` FLOAT NOT NULL,
+    `TimeClockZ` FLOAT NOT NULL,
+
+    -- Uniform location.
+    `UniformX` FLOAT NOT NULL,
+    `UniformY` FLOAT NOT NULL,
+    `UniformZ` FLOAT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS `OrgsLevels` (
@@ -55,4 +76,42 @@ CREATE TABLE IF NOT EXISTS `Manufacture` (
     `ProductID` INTEGER DEFAULT 0,
     `Amount` INTEGER DEFAULT 0,
     `RemTs` INTEGER DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS `OrgEquipment` (
+    `ID` INTEGER PRIMARY KEY NOT NULL,
+
+    `I0` INTEGER DEFAULT -1,
+    `I1` INTEGER DEFAULT -1,
+    `I2` INTEGER DEFAULT -1,
+    `I3` INTEGER DEFAULT -1,
+    `I4` INTEGER DEFAULT -1,
+    `I5` INTEGER DEFAULT -1,
+    `I6` INTEGER DEFAULT -1,
+    `I7` INTEGER DEFAULT -1,
+    `I8` INTEGER DEFAULT -1,
+    `I9` INTEGER DEFAULT -1,
+    `I10` INTEGER DEFAULT -1,
+    `I11` INTEGER DEFAULT -1,
+    `I12` INTEGER DEFAULT -1,
+    `I13` INTEGER DEFAULT -1,
+    `I14` INTEGER DEFAULT -1,
+    `I15` INTEGER DEFAULT -1,
+
+    `A0` INTEGER DEFAULT 0,
+    `A1` INTEGER DEFAULT 0,
+    `A2` INTEGER DEFAULT 0,
+    `A3` INTEGER DEFAULT 0,
+    `A4` INTEGER DEFAULT 0,
+    `A5` INTEGER DEFAULT 0,
+    `A6` INTEGER DEFAULT 0,
+    `A7` INTEGER DEFAULT 0,
+    `A8` INTEGER DEFAULT 0,
+    `A9` INTEGER DEFAULT 0,
+    `A10` INTEGER DEFAULT 0,
+    `A11` INTEGER DEFAULT 0,
+    `A12` INTEGER DEFAULT 0,
+    `A13` INTEGER DEFAULT 0,
+    `A14` INTEGER DEFAULT 0,
+    `A15` INTEGER DEFAULT 0
 );

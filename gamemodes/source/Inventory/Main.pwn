@@ -426,7 +426,7 @@ static UseSelectedItem(playerid, amount) {
     new slotID = gPSlotSelected[playerid];
     new item = gPInventoryItems[playerid][slotID];
 
-    new amountToRemove = Item_Use(playerid, slotID, item, amount);
+    new amountToRemove = Item_Use(playerid, item, amount, 1, slotID);
 
     if (amountToRemove != 0) {
         gPInventoryItemsAmount[playerid][slotID] -= amountToRemove;

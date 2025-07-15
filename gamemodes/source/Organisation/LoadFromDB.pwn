@@ -13,22 +13,29 @@ hook OnDatabaseLoaded() {
     Pool_Init(gOrganisationsPool);
 
     mysql_query_file(gDBHandle, "SQL/Organisation.sql", false);
-    LoadOrganisation(0, true);
+    LoadOrganisation(0);
 
     return 1;
 }
 
-static LoadOrganisation(orgID, bool:advance) {
+static LoadOrganisation(orgID) {
     mysql_format(gDBHandle, gQuery, sizeof gQuery, "SELECT O.*, C.Name OwnerName FROM Orgs O LEFT JOIN Characters C ON C.ID=O.OwnerID WHERE O.ID=%d", orgID);
-    mysql_tquery(gDBHandle, gQuery, "Organisation_OnLoaded", "ii", orgID, advance);
+    mysql_tquery(gDBHandle, gQuery, "Organisation_OnLoaded", "i", orgID);
 
     mysql_format(gDBHandle, gQuery, sizeof gQuery, "SELECT Name, Flags FROM OrgsLevels WHERE ID BETWEEN %d AND %d ORDER BY ID ASC", orgID * kOrganisation_MaxLevels, orgID * kOrganisation_MaxLevels + kOrganisation_MaxLevels - 1);
-    mysql_tquery(gDBHandle, gQuery, "Organisation_OnLevelsLoaded", "ii", orgID, advance);
+    mysql_tquery(gDBHandle, gQuery, "Organisation_OnLevelsLoaded", "i", orgID);
+
+    mysql_format(gDBHandle, gQuery, sizeof gQuery, "SELECT * FROM OrgEquipment WHERE ID=%d", orgID);
+    mysql_tquery(gDBHandle, gQuery, "Organisation_OnEquipmentLoaded", "i", orgID);
 }
 
-PUBLIC:Organisation_OnLoaded(orgID, bool:advance) {
+PUBLIC:Organisation_OnLoaded(orgID) {
     if (cache_num_rows() == 0) {
-        Organisations_UpdateLists();
+        if (orgID + 1 < kOrganisation_MaxCount)
+            LoadOrganisation(orgID + 1);
+        else
+            Organisations_UpdateLists();
+
         return;
     }
 
@@ -59,6 +66,19 @@ PUBLIC:Organisation_OnLoaded(orgID, bool:advance) {
     cache_get_value_float(0, "TableY", gOrganisations[orgID][sOrganisation_TableLocation][1]);
     cache_get_value_float(0, "TableZ", gOrganisations[orgID][sOrganisation_TableLocation][2]);
     cache_get_value_float(0, "TableR", gOrganisations[orgID][sOrganisation_TableLocation][3]);
+    cache_get_value_float(0, "VehMenuX", gOrganisations[orgID][sOrganisation_VehicleMenuLoc][0]);
+    cache_get_value_float(0, "VehMenuY", gOrganisations[orgID][sOrganisation_VehicleMenuLoc][1]);
+    cache_get_value_float(0, "VehMenuZ", gOrganisations[orgID][sOrganisation_VehicleMenuLoc][2]);
+    cache_get_value_float(0, "VehSpawnX", gOrganisations[orgID][sOrganisation_VehicleSpawnLoc][0]);
+    cache_get_value_float(0, "VehSpawnY", gOrganisations[orgID][sOrganisation_VehicleSpawnLoc][1]);
+    cache_get_value_float(0, "VehSpawnZ", gOrganisations[orgID][sOrganisation_VehicleSpawnLoc][2]);
+    cache_get_value_float(0, "VehSpawnR", gOrganisations[orgID][sOrganisation_VehicleSpawnLoc][3]);
+    cache_get_value_float(0, "TimeClockX", gOrganisations[orgID][sOrganisation_TimeClockLoc][0]);
+    cache_get_value_float(0, "TimeClockY", gOrganisations[orgID][sOrganisation_TimeClockLoc][1]);
+    cache_get_value_float(0, "TimeClockZ", gOrganisations[orgID][sOrganisation_TimeClockLoc][2]);
+    cache_get_value_float(0, "UniformX", gOrganisations[orgID][sOrganisation_UniformLoc][0]);
+    cache_get_value_float(0, "UniformY", gOrganisations[orgID][sOrganisation_UniformLoc][1]);
+    cache_get_value_float(0, "UniformZ", gOrganisations[orgID][sOrganisation_UniformLoc][2]);
 
     if (gOrganisations[orgID][sOrganisation_OwnerDBID] != kCharacter_InvalidDBID)
         cache_get_value(0, "OwnerName", gOrganisations[orgID][sOrganisation_OwnerName]);
@@ -74,10 +94,8 @@ PUBLIC:Organisation_OnLoaded(orgID, bool:advance) {
 
     Organisation_CreateEntities(orgID);
 
-    if (advance) {
-        if (orgID + 1 < kOrganisation_MaxCount)
-            LoadOrganisation(orgID + 1, true);
-    }
+    if (orgID + 1 < kOrganisation_MaxCount)
+        LoadOrganisation(orgID + 1);
 }
 
 PUBLIC:Organisation_OnLevelsLoaded(orgID) {
@@ -87,10 +105,30 @@ PUBLIC:Organisation_OnLevelsLoaded(orgID) {
     if (rows == 0)
         return;
 
-    assert rows == kOrganisation_MaxLevels;
-
     for (new i; i < kOrganisation_MaxLevels; ++i) {
         cache_get_value_index(i, 0, gOrganisationsLevels[orgID][i][sOrganisationLevel_Name]);
         cache_get_value_index_int(i, 1, gOrganisationsLevels[orgID][i][sOrganisationLevel_Flags]);
     }
+}
+
+PUBLIC:Organisation_OnEquipmentLoaded(orgID) {
+    new rows;
+    cache_get_row_count(rows);
+
+    if (rows == 0)
+        return;
+
+    new count;
+
+    for (new i; i < kOrganisation_MaxEquipments; ++i)
+        cache_get_value_index_int(0, 1 + i, gOrganisationsEquipment[orgID][i][0]);
+
+    for (new i; i < kOrganisation_MaxEquipments; ++i) {
+        cache_get_value_index_int(0, 1 + kOrganisation_MaxEquipments + i, gOrganisationsEquipment[orgID][i][1]);
+
+        if (gOrganisationsEquipment[orgID][i][1] != 0)
+            ++count;
+    }
+
+    gOrganisationsEquipmentCount[orgID] = count;
 }

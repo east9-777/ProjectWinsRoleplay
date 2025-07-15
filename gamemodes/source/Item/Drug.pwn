@@ -27,8 +27,9 @@ static const kDrunkLevel[] = {
     100,
 };
 
-ItemDrug_Use(playerid, slotID, itemID, amount) {
-    #pragma unused slotID
+ItemDrug_Use(playerid, itemID, amount, callerID, callerData) {
+    #pragma unused callerID
+    #pragma unused callerData
 
     SetPlayerDrunkLevel(
         playerid,

@@ -20,7 +20,7 @@ static enum sItemClass {
 
 static const kClasses[kItem_NumClasses][sItemClass] = {
     {
-        __addressof(ItemWeapon_Use), 
+        __addressof(ItemWeapon_Use),
         __addressof(ItemWeapon_GetPreview),
         __addressof(ItemWeapon_GetObjModel),
         __addressof(ItemWeapon_GetName),
@@ -77,16 +77,17 @@ static const kClasses[kItem_NumClasses][sItemClass] = {
     }
 };
 
-stock Item_Use(playerid, slotID, item, amount) {
+stock Item_Use(playerid, item, amount, callerID, callerData) {
     new vfunction = kClasses[item & 0xFF][sItemClass_VfUse];
     new itemID = (item >> 8) & 0xFFFFFF;
 
     return __emit(
+        PUSH.S callerData,
+        PUSH.S callerID,
         PUSH.S amount,
         PUSH.S itemID,
-        PUSH.S slotID,
         PUSH.S playerid,
-        PUSH.C 16,
+        PUSH.C 20,
         DYN_CALL_S(vfunction)
     );
 }
@@ -110,7 +111,7 @@ stock Item_GetPreview(item, &model, &Float:rx, &Float:ry, &Float:rz, &Float:zoom
 stock Item_GetObjectModel(item) {
     new vfunction = kClasses[item & 0xFF][sItemClass_VfGetObjModel];
     new itemID = (item >> 8) & 0xFFFFFF;
-    
+
     return __emit(
         PUSH.S itemID,
         PUSH.C 4,

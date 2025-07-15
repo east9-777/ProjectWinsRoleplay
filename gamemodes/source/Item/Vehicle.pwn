@@ -11,9 +11,9 @@
 
 #include <YSI\YSI_Coding\y_hooks>
 
-ItemVehicle_Use(playerid, slotID, itemID, amount) {
-    #pragma unused slotID
+ItemVehicle_Use(playerid, itemID, amount, callerID, callerData) {
     #pragma unused amount
+    #pragma unused callerData
 
     if (IsPlayerInAnyVehicle(playerid)) {
         Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO PODE PEGAR UM VEICULO ENQUANTO ESTIVER EM UM");
@@ -28,7 +28,8 @@ ItemVehicle_Use(playerid, slotID, itemID, amount) {
     new vehicleid = Vehicle_CreateTemp(itemID, x, y, z, rotZ, random(255), random(255), playerid, kVehicleFlag_DestroyOnExit);
     PutPlayerInVehicle(playerid, vehicleid, 0);
 
-    Inventory_Close(playerid, false);
+    if (callerID == 1)
+        Inventory_Close(playerid, false);
 
     return 0;
 }

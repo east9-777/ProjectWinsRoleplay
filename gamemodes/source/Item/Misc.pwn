@@ -65,10 +65,10 @@ static LaunderMoney(playerid, percent, slotID) {
     return 0;
 }
 
-ItemMisc_Use(playerid, slotID, itemID, amount) {
+ItemMisc_Use(playerid, itemID, amount, callerID, callerData) {
     switch (itemID) {
         case kItemMisc_Dynamite: {
-            CarryItem_Set(playerid, slotID, amount);
+            CarryItem_Set(playerid, callerData, amount);
             Inventory_Close(playerid, false);
             return 0;
         }
@@ -94,16 +94,21 @@ ItemMisc_Use(playerid, slotID, itemID, amount) {
                 return 0;
             }
 
-            Inventory_Close(playerid, false);
+            if (callerID == 1)
+                Inventory_Close(playerid, false);
+
             SetPVarInt(playerid, "LdrMyA", amount);
-            GenericProgressBar_Create(playerid, "Lavando dinheiro...", 10000, __addressof(LaunderMoney), slotID);
+            GenericProgressBar_Create(playerid, "Lavando dinheiro...", 10000, __addressof(LaunderMoney), callerData);
 
             return 0;
         }
 
         case kItemMisc_JetPack: {
             SetPlayerSpecialAction(playerid, SPECIAL_ACTION_USEJETPACK);
-            Inventory_Close(playerid, false);
+
+            if (callerID == 1)
+                Inventory_Close(playerid, false);
+
             return 0;
         }
 
@@ -119,7 +124,9 @@ ItemMisc_Use(playerid, slotID, itemID, amount) {
             }
 
             MarijuanaBud_Plant(playerid, amount);
-            Inventory_Close(playerid, false);
+
+            if (callerID == 1)
+                Inventory_Close(playerid, false);
 
             return amount;
         }

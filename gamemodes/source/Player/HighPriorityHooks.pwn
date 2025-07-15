@@ -46,4 +46,3 @@ stock WinsResetPlayerMoney(playerid) {
     #define _ALS_ResetPlayerMoney
 #endif
 #define ResetPlayerMoney WinsResetPlayerMoney
-

@@ -15,6 +15,7 @@
 #define kOrganisation_MaxNameLen        24
 #define kOrganisation_InvalidID         -1
 #define kOrganisation_InvalidLevelID    -1
+#define kOrganisation_MaxEquipments     16
 
 enum (<<= 1) {
     kOrganisationLevelFlag_Invite = 1,
@@ -54,6 +55,8 @@ enum sOrganisationLevel {
 }
 
 enum sOrganisation {
+    /* ---- Common Fields ---- */
+
     bool:sOrganisation_IsActive,
 
     sOrganisation_Name[kOrganisation_MaxNameLen + 1],
@@ -72,19 +75,41 @@ enum sOrganisation {
     Days:sOrganisation_ExpireDuration,
     sOrganisation_Kind,
     sOrganisation_Tasks,
-    Float:sOrganisation_MenuLocation[3],
-    Float:sOrganisation_SpawnLocation[4],
-    Float:sOrganisation_TableLocation[4],
     sOrganisation_ChestID,
-
     sOrganisation_MenuPickup,
     sOrganisation_MenuTextLabel,
+    Float:sOrganisation_MenuLocation[3],
+    Float:sOrganisation_SpawnLocation[4],
+
+    /// TableLocation for criminal organisations and
+    /// ArmamentLocation for non-criminal organisations.
+    Float:sOrganisation_TableLocation[4],
+
+    /* ---- Criminal Organisation Fields ---- */
+
+    sOrganisation_EquipmentPickup,
+    sOrganisation_VehicleMenuPickup,
+    sOrganisation_TimeClockPickup,
+    sOrganisation_UniformPickup,
+
+    Float:sOrganisation_VehicleMenuLoc[3],
+    Float:sOrganisation_VehicleSpawnLoc[4],
+    Float:sOrganisation_TimeClockLoc[3],
+    Float:sOrganisation_UniformLoc[3],
+
+    /* ---- Non-Criminal Organisation Fields ---- */
+
     sOrganisation_TableObjs[37],
-    sOrganisation_TableLabel,
+    sOrganisation_TableLabel
 }
+
+// Union
+#define sOrganisation_EquipmentLocation sOrganisation_TableLocation
 
 new gOrganisations[kOrganisation_MaxCount][sOrganisation];
 new gOrganisationsLevels[kOrganisation_MaxCount][kOrganisation_MaxLevels][sOrganisationLevel];
+new gOrganisationsEquipment[kOrganisation_MaxCount][kOrganisation_MaxEquipments][2];
+new gOrganisationsEquipmentCount[kOrganisation_MaxCount];
 
 new Pool:gOrganisationsPool<kOrganisation_MaxCount>;
 

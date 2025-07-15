@@ -126,7 +126,7 @@ static LoadPointsFromDB() {
 //         return 1;
 
 //     if (!IsPlayerUsingDevTools(playerid) || Stack_GetLength(g_devToolsStack) < 7)
-//         return SendClientMessage(playerid, COLOUR_ERROR, "> Uso invalido");
+//         return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Uso invalido");
 
 //     new Float:srz = Stack_PopFloat(g_devToolsStack);
 //     new Float:sz = Stack_PopFloat(g_devToolsStack);
@@ -147,7 +147,7 @@ static LoadPointsFromDB() {
 //     }
 
 //     if (garageid == -1)
-//         return SendClientMessage(playerid, COLOUR_ERROR, "> O servidor atingiu seu limite de garagens.");
+//         return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} O servidor atingiu seu limite de garagens.");
 
 //     InitPoint(garageid, x, y, z, sx, sy, sz, srz);
 //     SavePointIntoDB(garageid);
@@ -164,12 +164,12 @@ static LoadPointsFromDB() {
 //         return 1;
 
 //     if (!IsPlayerUsingDevTools(playerid) || Stack_GetLength(g_devToolsStack) < 1)
-//         return SendClientMessage(playerid, COLOUR_ERROR, "> Uso invalido");
+//         return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Uso invalido");
 
 //     new garageid = Stack_PopInt(g_devToolsStack);
 
 //     if (garageid < 0 || garageid >= kGarage_MaxPoints || !gGaragePoints[garageid][sGaragePoint_IsActive])
-//         return SendClientMessage(playerid, COLOUR_ERROR, "> ID Invalido");
+//         return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} ID Invalido");
 
 //     DeletePoint(garageid);
 

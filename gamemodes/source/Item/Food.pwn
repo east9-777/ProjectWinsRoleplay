@@ -33,8 +33,9 @@ static const kFoods[][sFood] = {
     { 2647, "Coca Cola", true, 6 }
 };
 
-ItemFood_Use(playerid, slotID, itemID, amount) {
-    #pragma unused slotID
+ItemFood_Use(playerid, itemID, amount, callerID, callerData) {
+    #pragma unused callerID
+    #pragma unused callerData
 
     new energyValue = kFoods[itemID][sFood_EnergyValue] * amount;
 

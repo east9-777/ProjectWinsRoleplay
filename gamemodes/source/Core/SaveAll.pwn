@@ -38,3 +38,10 @@ hook OnDatabaseLoaded() {
 
     return 1;
 }
+
+public OnRuntimeError(code, &bool:suppress) {
+    // PrintBacktrace();
+    // PrintNativeBacktrace();
+    CallLocalFunction("SaveAll");
+    suppress = false;
+}

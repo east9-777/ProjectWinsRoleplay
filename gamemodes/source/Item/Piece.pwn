@@ -35,10 +35,11 @@ static const kNames[][] = {
     "UHMWPE"
 };
 
-ItemPiece_Use(playerid, slotID, itemID, amount) {
-    #pragma unused slotID
+ItemPiece_Use(playerid, itemID, amount, callerID, callerData) {
     #pragma unused itemID
     #pragma unused amount
+    #pragma unused callerID
+    #pragma unused callerData
 
     Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO PODE USAR ESTE ITEM DIRETAMENTE");
 
