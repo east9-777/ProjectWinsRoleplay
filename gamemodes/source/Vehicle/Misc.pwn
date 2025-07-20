@@ -8,6 +8,21 @@
 
 #include <YSI\YSI_Coding\y_hooks>
 
+stock HasPlayerPermissionToUseVehicle(playerid, vehicleid) {
+    switch (gVehicles[vehicleid][sVehicle_OwnerKind]) {
+        case eVehicleOwnerKind_Player:
+            return gVehicles[vehicleid][sVehicle_OwnerID] == playerid;
+
+        case eVehicleOwnerKind_Organisation:
+            return gVehicles[vehicleid][sVehicle_OwnerID] == gPlayers[playerid][sPlayer_OrgID];
+
+        default:
+            return 0;
+    }
+
+    return 0;
+}
+
 static ShowHelpDialog(playerid) {
     static const kHelpDialogBody[] =                    \
         " \tComando\tParâmetros\n"                      \
@@ -169,7 +184,7 @@ static LockOrUnlockVehicle(playerid, vehicleid) {
 }
 
 hook OnPlayerApproachVehicle(playerid, vehicleid) {
-    if (playerid == gVehicles[vehicleid][sVehicle_OwnerID]) {
+    if (HasPlayerPermissionToUseVehicle(playerid, vehicleid)) {
         if (gVehicles[vehicleid][sVehicle_IsLocked])
             Interactable_AddToMenu(playerid, true, "Destrancar veiculo", __addressof(LockOrUnlockVehicle), vehicleid);
         else

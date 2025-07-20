@@ -13,9 +13,17 @@ enum (<<= 1) {
     kVehicleFlag_DestroyOnExit,
 }
 
+enum eVehicleOwnerKind {
+    eVehicleOwnerKind_None,
+    eVehicleOwnerKind_Server,
+    eVehicleOwnerKind_Player,
+    eVehicleOwnerKind_Organisation,
+}
+
 enum sVehicleData {
     sVehicle_DBID,
     sVehicle_Flags,
+    eVehicleOwnerKind:sVehicle_OwnerKind,
     sVehicle_OwnerDBID,
     sVehicle_OwnerID,
     sVehicle_Model,

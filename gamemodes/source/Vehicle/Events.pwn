@@ -30,6 +30,9 @@ hook OnPlayerCharUnloaded(playerid) {
     gPVehicleID[playerid] = INVALID_VEHICLE_ID;
 
     foreach (new i : Vehicle) {
+        if (gVehicles[i][sVehicle_OwnerKind] != eVehicleOwnerKind_Player)
+            continue;
+
         if (playerid == gVehicles[i][sVehicle_OwnerID])
             Vehicle_Destroy(i);
     }

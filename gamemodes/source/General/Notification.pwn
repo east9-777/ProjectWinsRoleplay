@@ -184,12 +184,12 @@ PUBLIC:Notification_Destroy(playerid, slotID) {
 Notification_ShowInRange(Float:x, Float:y, Float:z, Float:range, eNotificationKind:kind, const message[], ...) {
     static wrappedText[96 * 2];
 
-    if (YSI_CheckNumargs__(3)) {
+    if (YSI_CheckNumargs__(6)) {
         WrapText(message, wrappedText, 30);
     }
     else {
         static buf[96];
-        format(buf, sizeof buf, message, ___(3));
+        format(buf, sizeof buf, message, ___(6));
         WrapText(buf, wrappedText, 30);
     }
 

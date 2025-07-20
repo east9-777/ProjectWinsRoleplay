@@ -13,10 +13,16 @@ static const kMaxMembersPerPage = 10;
 static gPOrgID[MAX_PLAYERS];
 static gLevelID[MAX_PLAYERS];
 
-static Cache:gMemberListCache[MAX_PLAYERS] = { MYSQL_INVALID_CACHE, ... };
+static Cache:gMemberListCache[MAX_PLAYERS];
 static gMemberListCurRow[MAX_PLAYERS];
 
-hook OnPlayerLoginDisconnect(playerid) {
+hook OnPlayerCharLoaded(playerid) {
+    gMemberListCache[playerid] = MYSQL_INVALID_CACHE;
+
+    return 1;
+}
+
+hook OnPlayerCharUnloaded(playerid) {
     if (gMemberListCache[playerid] != MYSQL_INVALID_CACHE) {
         cache_delete(gMemberListCache[playerid]);
         gMemberListCache[playerid] = MYSQL_INVALID_CACHE;
@@ -88,6 +94,9 @@ DIALOG:OrgMenu_ChangeLevelFlags(playerid, response, listitem, inputtext[]) {
         switch (listitem) {
             case 5:
                 flags = ToggleFlag(flags, kOrganisationLevelFlag_RepairSafe);
+
+            case 6:
+                flags = ToggleFlag(flags, kOrganisationLevelFlag_BuyEquipment);
         }
     }
 
@@ -319,8 +328,10 @@ static ShowLevelFlagsList(playerid) {
     if (!OrganisationKind_IsCriminal(gOrganisations[orgID][sOrganisation_Kind])) {
         strcatf(
             gHugeBuffer, kHugeBufferLength,
-            "\n@\t{%s}Reparar cofres\t ",
-            (flags & kOrganisationLevelFlag_RepairSafe) != 0 ? "00FF00" : "FF0000"
+            "\n@\t{%s}Reparar cofres\t \n" \
+            "\n@\t{%s}Comprar equipamento\t ",
+            (flags & kOrganisationLevelFlag_RepairSafe) != 0 ? "00FF00" : "FF0000",
+            (flags & kOrganisationLevelFlag_BuyEquipment) != 0 ? "00FF00" : "FF0000"
         );
 
         elementCount += 1;

@@ -13,17 +13,25 @@ static Text:gLogoTDs[2];
 
 static PlayerText:gPStatsTDs[MAX_PLAYERS][34];
 static PlayerText:gPGeneralInfoTDs[MAX_PLAYERS][10];
+static bool:gPForceHide[MAX_PLAYERS];
 
 CMD:hud(playerid) {
-    if (gPlayers[playerid][sPlayer_IsHudVisible])
+    if (gPlayers[playerid][sPlayer_IsHudVisible]) {
         PlayerHud_Hide(playerid);
-    else
+        gPForceHide[playerid] = true;
+    }
+    else {
         PlayerHud_Show(playerid);
+        gPForceHide[playerid] = false;
+    }
 
     return 1;
 }
 
 PlayerHud_Show(playerid) {
+    if (gPForceHide[playerid])
+        return;
+
     new hour, minute;
     gettime(hour, minute);
 
@@ -42,6 +50,9 @@ PlayerHud_Show(playerid) {
 }
 
 PlayerHud_Hide(playerid) {
+    if (!gPlayers[playerid][sPlayer_IsHudVisible])
+        return;
+
     for (new i; i < sizeof gPGeneralInfoTDs[]; ++i)
         PlayerTextDrawHide(playerid, gPGeneralInfoTDs[playerid][i]);
 
@@ -144,6 +155,7 @@ hook OnPlayerLogin(playerid) {
     CreateStatsTDs(playerid);
     CreateGeneralInfoTDs(playerid);
 
+    gPForceHide[playerid] = false;
     gPlayers[playerid][sPlayer_IsHudVisible] = false;
 
     for (new i; i < sizeof gLogoTDs; ++i)
@@ -159,6 +171,7 @@ hook OnPlayerLogin(playerid) {
 // }
 
 hook OnPlayerCharUnloaded(playerid) {
+    gPForceHide[playerid] = false;
     PlayerHud_Hide(playerid);
 
     return 1;

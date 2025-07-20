@@ -21,7 +21,8 @@ enum (<<= 1) {
     kOrganisationLevelFlag_AddItemToChest,
     kOrganisationLevelFlag_RemoveItemFromChest,
 
-    kOrganisationLevelFlag_RepairSafe = 1 << 10,
+    kOrganisationLevelFlag_RepairSafe = 1 << 16,
+    kOrganisationLevelFlag_BuyEquipment,
 }
 
 enum {

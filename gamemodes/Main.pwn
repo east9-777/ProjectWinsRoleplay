@@ -4,6 +4,10 @@
 #define MAX_PLAYERS 32
 #define CGEN_MEMORY 32768
 
+#if defined FINAL
+    #define UNSAFE_SERDEARRSTR
+#endif
+
 #include <open.mp>
 
 // Plugins headers.
@@ -24,8 +28,9 @@
 #include <VehiclePartPosition>
 #include <YSI\YSI_Data\y_iterate>
 #include <YSI\YSI_Coding\y_va>
-#include <Stack>
 #include <Pool>
+#include <SerdeArrStr>
+#include <Stack>
 
 // Special cases.
 #include <textdraw-streamer>

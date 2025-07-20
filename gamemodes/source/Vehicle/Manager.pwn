@@ -11,6 +11,7 @@
 Vehicle_DefaultData(vehicleid, model) {
     gVehicles[vehicleid][sVehicle_DBID] = kVehicle_InvalidDBID;
     gVehicles[vehicleid][sVehicle_Flags] = 0;
+    gVehicles[vehicleid][sVehicle_OwnerKind] = eVehicleOwnerKind_None;
     gVehicles[vehicleid][sVehicle_OwnerDBID] = kPlayer_InvalidDBID;
     gVehicles[vehicleid][sVehicle_OwnerID] = INVALID_PLAYER_ID;
     gVehicles[vehicleid][sVehicle_Model] = GetVehicleModel(vehicleid);
@@ -47,6 +48,7 @@ stock Vehicle_CreateTemp(modelid, Float:x, Float:y, Float:z, Float:angle, colour
     SetVehicleParamsEx(vehicleid, false, false, false, true, false, false, false);
 
     gVehicles[vehicleid][sVehicle_Flags] = kVehicleFlag_IsTemp | extraFlags;
+    gVehicles[vehicleid][sVehicle_OwnerKind] = eVehicleOwnerKind_Player;
     gVehicles[vehicleid][sVehicle_OwnerID] = ownerID;
     gVehicles[vehicleid][sVehicle_LastPosX] = x;
     gVehicles[vehicleid][sVehicle_LastPosY] = y;
@@ -54,11 +56,11 @@ stock Vehicle_CreateTemp(modelid, Float:x, Float:y, Float:z, Float:angle, colour
     return vehicleid;
 }
 
-stock Vehicle_CreateOnlyInDB(callback, userData, ownerDBID, model, fuel, colour1, colour2) {
-    mysql_tquery(gDBHandle, "SELECT ID FROM Vehicles WHERE IsActive=0 LIMIT 1", "_Vehicle_CreateOnlyInDB@1", "iiiiiii", callback, userData, ownerDBID, model, fuel, colour1, colour2);
+stock Vehicle_CreateOnlyInDB(callback, userData, eVehicleOwnerKind:ownerKind, ownerDBID, model, fuel, colour1, colour2) {
+    mysql_tquery(gDBHandle, "SELECT ID FROM Vehicles WHERE IsActive=0 LIMIT 1", "_Vehicle_CreateOnlyInDB@1", "iiiiiiii", callback, userData, ownerKind, ownerDBID, model, fuel, colour1, colour2);
 }
 
-PUBLIC:_Vehicle_CreateOnlyInDB@1(callback, userData, ownerDBID, model, fuel, colour1, colour2) {
+PUBLIC:_Vehicle_CreateOnlyInDB@1(callback, userData, eVehicleOwnerKind:ownerKind, ownerDBID, model, fuel, colour1, colour2) {
     static dbidValue[12];
 
     if (cache_num_rows() != 0) {
@@ -78,10 +80,10 @@ PUBLIC:_Vehicle_CreateOnlyInDB@1(callback, userData, ownerDBID, model, fuel, col
         gDBHandle,
         gQuery, sizeof gQuery,
 
-        "INSERT INTO Vehicles (ID, Owner, Model, Fuel, Col1, Col2) " \
-        "VALUES (%s, %d, %d, %d, %d, %d)",
+        "INSERT INTO Vehicles (ID, OwnerKind, Owner, Model, Fuel, Col1, Col2) " \
+        "VALUES (%s, %d, %d, %d, %d, %d, %d)",
 
-        dbidValue, ownerDBID,
+        dbidValue, _:ownerKind, ownerDBID,
         model, fuel, colour1, colour2
     );
 
@@ -126,6 +128,7 @@ PUBLIC:_Vehicle_LoadFromDB_1(callback, userData, Float:x, Float:y, Float:z, Floa
     gVehicles[vehicleid][sVehicle_LastPosY] = y;
 
     cache_get_value_int(0, "ID", gVehicles[vehicleid][sVehicle_DBID]);
+    cache_get_value_int(0, "OwnerKind", _:gVehicles[vehicleid][sVehicle_OwnerKind]);
     cache_get_value_int(0, "Owner", gVehicles[vehicleid][sVehicle_OwnerDBID]);
     cache_get_value_int(0, "Fuel", gVehicles[vehicleid][sVehicle_Fuel]);
     cache_get_value_int(0, "DistTraveled", gVehicles[vehicleid][sVehicle_DistanceTraveled]);

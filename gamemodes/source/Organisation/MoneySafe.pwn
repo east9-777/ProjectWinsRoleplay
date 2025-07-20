@@ -38,6 +38,8 @@ hook OnCancelDynamicTextDraw(playerid) {
 OrganisationMoneySafe_Open(playerid, orgID) {
     PlayerHud_Hide(playerid);
 
+    gPOrgID[playerid] = orgID;
+
     if (OrganisationKind_IsCriminal(gOrganisations[orgID][sOrganisation_Kind]))
         CreateTDs(playerid, "organizacao", gOrganisations[orgID][sOrganisation_Money], gPlayers[playerid][sPlayer_Money]);
     else

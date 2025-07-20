@@ -368,6 +368,7 @@ DIALOG:Dealership_PaymentMethod(playerid, response, listitem, const inputtext[])
     Vehicle_CreateOnlyInDB(
         __addressof(OnVehicleCreated),
         playerid,
+        eVehicleOwnerKind_Player,
         gPlayers[playerid][sPlayer_CharDBID],
         kProducts[productIdx][sProductData_Model],
         kProducts[productIdx][sProductData_MaxFuel],
