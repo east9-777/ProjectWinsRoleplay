@@ -31,8 +31,8 @@ static const kCategories[3][2] = {
 #define kMaxRows 4
 #define kMaxProductsInCart 8
 
-static PlayerText:gPBaseTDs[MAX_PLAYERS][50];
-static PlayerText:gPRowsTDs[MAX_PLAYERS][kMaxRows][11];
+static PlayerText:gPBaseTDs[MAX_PLAYERS][58];
+static PlayerText:gPRowsTDs[MAX_PLAYERS][kMaxRows][13];
 
 static gOrganisationsIsSomeoneBuying[kOrganisation_MaxCount];
 
@@ -44,6 +44,7 @@ static gPCurrentCategory[MAX_PLAYERS];
 static gPCurrentCategoryPage[MAX_PLAYERS];
 static gPSelectedRow[MAX_PLAYERS];
 static gPSelectedIndexCart[MAX_PLAYERS];
+static gPSelectedProductID[MAX_PLAYERS];
 
 CMD:ce(playerid, params[]) {
     new orgID;
@@ -95,9 +96,10 @@ EquipmentStore_Open(playerid, orgID) {
     gPCurrentCategoryPage[playerid] = 0;
     gPSelectedRow[playerid] = -1;
     gPSelectedIndexCart[playerid] = -1;
+    gPSelectedProductID[playerid] = -1;
 
     for (new i; i < kMaxProductsInCart; ++i) {
-        gPProductsInCart[playerid][i][0] = kItem_None;
+        gPProductsInCart[playerid][i][0] = -1;
         gPProductsInCart[playerid][i][1] = 0;
     }
 
@@ -112,7 +114,7 @@ EquipmentStore_Open(playerid, orgID) {
 
     RenderPage(playerid);
 
-    SelectTextDraw(playerid, COLOUR_WINS);
+    SelectTextDraw(playerid, 0);
 
     return 1;
 }
@@ -171,15 +173,15 @@ static RenderPage(playerid) {
 
     gPSelectedRow[playerid] = -1;
 
-    PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][29], "%d/%d", page + 1, (productsCount + kMaxRows - 1) / kMaxRows);
-    PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][33], "Quantidade");
+    PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][34], "%d/%d", page + 1, (productsCount + kMaxRows - 1) / kMaxRows);
+    PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][38], "Quantidade");
 }
 
 PUBLIC:EquipmentStore_SetCategory(playerid, newCategory) {
     static const kCategoryDiscTDsIndices[3][3] = {
         { 13, 14, 15 },
-        { 17, 18, 19 },
-        { 21, 22, 23 }
+        { 18, 19, 20 },
+        { 23, 24, 25 }
     };
 
     new category = gPCurrentCategory[playerid];
@@ -207,22 +209,33 @@ PUBLIC:EquipmentStore_SetCategory(playerid, newCategory) {
 }
 
 PUBLIC:EquipmentStore_MakeThePurchase(playerid) {
+    if (gPProductsInCartCount[playerid] < 1)
+        return Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO SELECIONOU NENHUM PRODUTO");
+
     if (gPlayers[playerid][sPlayer_Money] < gPTotalPrice[playerid])
         return Notification_Show(playerid, eNotificationKind_Error, "VOCE NAO TEM DINEHIRO SUFICIENTE");
 
     GivePlayerMoney(playerid, -gPTotalPrice[playerid]);
 
     new orgID = gPOrgID[playerid];
+    new productID;
 
     for (new i; i < sizeof gPProductsInCart[]; ++i) {
+        productID = gPProductsInCart[playerid][i][0];
+
+        if (productID == -1)
+            continue;
+
         for (new j; j < kOrganisation_MaxEquipments; ++j) {
-            if (gOrganisationsEquipment[orgID][j][0] != kItem_None)
-                continue;
+            if (gOrganisationsEquipment[orgID][j][0] != kItem_None) {
+                if (gOrganisationsEquipment[orgID][j][0] != kProducts[productID][sProduct_Item])
+                    continue;
+            }
 
-            gOrganisationsEquipment[orgID][j][0] = gPProductsInCart[playerid][i][0];
-            gOrganisationsEquipment[orgID][j][1] = gPProductsInCart[playerid][i][1];
+            gOrganisationsEquipment[orgID][j][0] = kProducts[productID][sProduct_Item];
+            gOrganisationsEquipment[orgID][j][1] += gPProductsInCart[playerid][i][1];
 
-            gPProductsInCart[playerid][i][0] = kItem_None;
+            gPProductsInCart[playerid][i][0] = -1;
             gPProductsInCart[playerid][i][1] = 0;
 
             break;
@@ -259,13 +272,14 @@ PUBLIC:EquipmentStore_SelectProduct(playerid, row, productID, indexCart) {
 
     gPSelectedRow[playerid] = row;
     gPSelectedIndexCart[playerid] = indexCart;
+    gPSelectedProductID[playerid] = productID;
 
     UpdateRowStateSelect(playerid, row, true);
 
     if (indexCart != -1)
-        PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][33], FormatNumberWithDots(gPProductsInCart[playerid][indexCart][1]));
+        PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][38], FormatNumberWithDots(gPProductsInCart[playerid][indexCart][1]));
     else
-        PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][33], "Quantidade");
+        PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][38], "Quantidade");
 }
 
 DIALOG:EquipmentStore_SetAmount(playerid, response, listitem, inputtext[]) {
@@ -274,38 +288,36 @@ DIALOG:EquipmentStore_SetAmount(playerid, response, listitem, inputtext[]) {
 
     new amount;
 
-    if (sscanf(inputtext, "i", amount) || amount < 0 || amount > 250_000) {
-        // TODO: É visivel isto?
-        return Notification_Show(playerid, eNotificationKind_Error, "O VALOR DEVE ESTAR DENTRO DO INTERVALO [1; 250.000]");
-    }
+    if (sscanf(inputtext, "i", amount) || amount < 0 || amount > 2_500)
+        return Notification_Show(playerid, eNotificationKind_Error, "O VALOR DEVE ESTAR ENTRE 1 E 2.500");
 
     new row = gPSelectedRow[playerid];
     new indexCart = gPSelectedIndexCart[playerid];
+    new productID = gPSelectedProductID[playerid];
 
     // Safety check.
-    if (row == -1 || indexCart == -1)
+    if (row == -1 || indexCart == -1 || productID == -1)
         return 1;
-
-    new productID = gPProductsInCart[playerid][indexCart][0];
 
     gPTotalPrice[playerid] -= kProducts[productID][sProduct_Price] * gPProductsInCart[playerid][indexCart][1];
     gPTotalPrice[playerid] += kProducts[productID][sProduct_Price] * amount;
 
+    gPProductsInCart[playerid][indexCart][0] = productID;
     gPProductsInCart[playerid][indexCart][1] = amount;
 
-    UpdateRowStateCommon(playerid, row, productID, indexCart);
+    PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][38], FormatNumberWithDots(amount));
+    PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][57], "R$ %s", FormatNumberWithDots(gPTotalPrice[playerid]));
 
-    PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][33], FormatNumberWithDots(amount));
-    PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][49], "R$ %s", FormatNumberWithDots(gPTotalPrice[playerid]));
+    UpdateRowStateCommon(playerid, row, productID, indexCart);
 
     return 1;
 }
 
 PUBLIC:EquipmentStore_SetAmount(playerid) {
-    if (/* gPSelectedRow[playerid] == -1 && */ gPSelectedIndexCart[playerid] == -1)
-        return;
-
-    DialogShow(playerid, EquipmentStore_SetAmount, DIALOG_STYLE_INPUT, 0, COLOUR_WINS_CODE "WINS Roleplay {FFFFFF}- Quantidade", "Digite a quantidade que você deseja comprar deste produto:", "Ok", "Cancelar");
+    if (gPSelectedRow[playerid] != -1)
+        EquipmentStore_AddToCart(playerid, gPSelectedRow[playerid], gPSelectedProductID[playerid], gPSelectedIndexCart[playerid]);
+    else
+        DialogShow(playerid, EquipmentStore_SetAmount, DIALOG_STYLE_INPUT, 0, COLOUR_WINS_CODE "WINS Roleplay {FFFFFF}- Quantidade", "Digite a quantidade que você deseja comprar deste produto:", "Ok", "Cancelar");
 }
 
 DIALOG:EquipmentStore_AddToCart(playerid, response, listitem, inputtext[]) {
@@ -314,27 +326,28 @@ DIALOG:EquipmentStore_AddToCart(playerid, response, listitem, inputtext[]) {
 
     new amount;
 
-    if (sscanf(inputtext, "i", amount) || amount < 0 || amount > 250_000) {
-        // TODO: É visivel isto?
-        return Notification_Show(playerid, eNotificationKind_Error, "O VALOR DEVE ESTAR DENTRO DO INTERVALO [1; 250.000]");
-    }
+    if (sscanf(inputtext, "i", amount) || amount < 0 || amount > 2_500)
+        return Notification_Show(playerid, eNotificationKind_Error, "O VALOR DEVE ESTAR ENTRE 1 E 2.500");
 
     new row = gPSelectedRow[playerid];
     new indexCart = gPSelectedIndexCart[playerid];
+    new productID = gPSelectedProductID[playerid];
 
     // Safety check.
-    if (row == -1 || indexCart == -1)
+    if (row == -1 || indexCart == -1 || productID == -1)
         return 1;
 
-    new productID = gPProductsInCart[playerid][indexCart][0];
-
     gPTotalPrice[playerid] += kProducts[productID][sProduct_Price] * amount;
+
+    gPProductsInCart[playerid][indexCart][0] = productID;
     gPProductsInCart[playerid][indexCart][1] = amount;
 
-    UpdateRowStateCommon(playerid, row, productID, indexCart);
+    gPProductsInCartCount[playerid] += 1;
 
-    PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][33], FormatNumberWithDots(amount));
-    PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][49], "R$ %s", FormatNumberWithDots(gPTotalPrice[playerid]));
+    PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][38], FormatNumberWithDots(amount));
+    PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][57], "R$ %s", FormatNumberWithDots(gPTotalPrice[playerid]));
+
+    UpdateRowStateCommon(playerid, row, productID, indexCart);
 
     return Notification_Show(playerid, eNotificationKind_Success, "PRODUTO ADICIONADO AO CARRINHO DE COMPRAS");
 }
@@ -346,11 +359,11 @@ PUBLIC:EquipmentStore_AddToCart(playerid, row, productID, indexCart) {
     if (indexCart != -1) {
         gPTotalPrice[playerid] -= kProducts[productID][sProduct_Price] * gPProductsInCart[playerid][indexCart][1];
 
-        gPProductsInCart[playerid][indexCart][0] = kItem_None;
+        gPProductsInCart[playerid][indexCart][0] = -1;
         gPProductsInCart[playerid][indexCart][1] = 0;
 
         UpdateRowStateCommon(playerid, row, productID, -1);
-        PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][49], "R$ %s", FormatNumberWithDots(gPTotalPrice[playerid]));
+        PlayerTextDrawSetString(playerid, gPBaseTDs[playerid][57], "R$ %s", FormatNumberWithDots(gPTotalPrice[playerid]));
 
         return Notification_Show(playerid, eNotificationKind_Success, "PRODUTO REMOVIDO DO CARRINHO");
     }
@@ -361,7 +374,7 @@ PUBLIC:EquipmentStore_AddToCart(playerid, row, productID, indexCart) {
         return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Não é possivel adicionar mais produtos ao carrinho, o bau da corporação atingiria seu limite.");
 
     for (indexCart = 0; indexCart < sizeof gPProductsInCart[]; ++indexCart) {
-        if (gPProductsInCart[playerid][indexCart][0] == kItem_None)
+        if (gPProductsInCart[playerid][indexCart][0] == -1)
             break;
     }
 
@@ -369,7 +382,6 @@ PUBLIC:EquipmentStore_AddToCart(playerid, row, productID, indexCart) {
         return Notification_Show(playerid, eNotificationKind_Error, "SEU CARRINHO DE COMPRAS ESTA CHEIO");
 
     gPSelectedIndexCart[playerid] = indexCart;
-    gPProductsInCart[playerid][indexCart][0] = productID;
 
     DialogShow(playerid, EquipmentStore_AddToCart, DIALOG_STYLE_INPUT, 0, COLOUR_WINS_CODE "WINS Roleplay {FFFFFF}- Comprar Equipamento", "Digite a quantidade que você deseja comprar deste produto:", "Ok", "Cancelar");
 
@@ -380,12 +392,12 @@ PUBLIC:EquipmentStore_AddToCart(playerid, row, productID, indexCart) {
 #undef kMaxProductsInCart
 
 static UpdateRowStateCommon(playerid, row, productID, indexCart) {
-    PlayerTextDrawHide(playerid, gPRowsTDs[playerid][row][10]);
-    PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][10], indexCart != -1 ? COLOUR_WINS : 1769375999);
-    PlayerTextDrawShow(playerid, gPRowsTDs[playerid][row][10]);
+    PlayerTextDrawSetClick(playerid, gPRowsTDs[playerid][row][5], "EquipmentStore_SelectProduct", "iii", row, productID, indexCart);
+    PlayerTextDrawSetClick(playerid, gPRowsTDs[playerid][row][11], "EquipmentStore_AddToCart", "iii", row, productID, indexCart);
 
-    PlayerTextDrawSetClick(playerid, gPRowsTDs[playerid][row][4], "EquipmentStore_SelectProduct", "iii", row, productID, indexCart);
-    PlayerTextDrawSetClick(playerid, gPRowsTDs[playerid][row][10], "EquipmentStore_AddToCart", "iii", row, productID, indexCart);
+    PlayerTextDrawHide(playerid, gPRowsTDs[playerid][row][12]);
+    PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][12], indexCart != -1 ? COLOUR_WINS : 1769375999);
+    PlayerTextDrawShow(playerid, gPRowsTDs[playerid][row][12]);
 }
 
 static UpdateRowStateSelect(playerid, row, isSelected) {
@@ -394,7 +406,7 @@ static UpdateRowStateSelect(playerid, row, isSelected) {
     for (new i; i < sizeof gPRowsTDs[][]; ++i)
         PlayerTextDrawHide(playerid, gPRowsTDs[playerid][row][i]);
 
-    for (new i; i < 6; ++i)
+    for (new i = 1; i < 7; ++i)
         PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][i], colour);
 
     for (new i; i < sizeof gPRowsTDs[][]; ++i)
@@ -410,8 +422,8 @@ static CreateRowTDs(playerid, row, productID, item, itemPrice, indexCart) {
 
     Item_GetPreview(item, itemPreviewModel, itemPreviewRotX, itemPreviewRotY, itemPreviewRotZ, itemPreviewZoom);
 
-    gPRowsTDs[playerid][row][0] = CreatePlayerTextDraw(playerid, 223.000, 186.000 + 24.0 * row, "LD_BEAT:chit");
-    PlayerTextDrawTextSize(playerid, gPRowsTDs[playerid][row][0], 8.100, 9.597);
+    gPRowsTDs[playerid][row][0] = CreatePlayerTextDraw(playerid, 227.199, 187.498 + 24.0 * row, "LD_SPAC:white");
+    PlayerTextDrawTextSize(playerid, gPRowsTDs[playerid][row][0], 191.399, 21.500);
     PlayerTextDrawAlignment(playerid, gPRowsTDs[playerid][row][0], TEXT_DRAW_ALIGN_LEFT);
     PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][0], 0x131C2AFF);
     PlayerTextDrawSetShadow(playerid, gPRowsTDs[playerid][row][0], 0);
@@ -419,8 +431,10 @@ static CreateRowTDs(playerid, row, productID, item, itemPrice, indexCart) {
     PlayerTextDrawBackgroundColour(playerid, gPRowsTDs[playerid][row][0], 255);
     PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][0], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPRowsTDs[playerid][row][0], true);
+    PlayerTextDrawSetSelectable(playerid, gPRowsTDs[playerid][row][0], true);
+    PlayerTextDrawSetClick(playerid, gPRowsTDs[playerid][row][0], "EquipmentStore_SelectProduct", "iii", row, productID, indexCart);
 
-    gPRowsTDs[playerid][row][1] = CreatePlayerTextDraw(playerid, 414.299, 186.000 + 24.0 * row, "LD_BEAT:chit");
+    gPRowsTDs[playerid][row][1] = CreatePlayerTextDraw(playerid, 223.000, 186.000 + 24.0 * row, "LD_BEAT:chit");
     PlayerTextDrawTextSize(playerid, gPRowsTDs[playerid][row][1], 8.100, 9.597);
     PlayerTextDrawAlignment(playerid, gPRowsTDs[playerid][row][1], TEXT_DRAW_ALIGN_LEFT);
     PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][1], 0x131C2AFF);
@@ -430,7 +444,7 @@ static CreateRowTDs(playerid, row, productID, item, itemPrice, indexCart) {
     PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][1], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPRowsTDs[playerid][row][1], true);
 
-    gPRowsTDs[playerid][row][2] = CreatePlayerTextDraw(playerid, 223.000, 201.000 + 24.0 * row, "LD_BEAT:chit");
+    gPRowsTDs[playerid][row][2] = CreatePlayerTextDraw(playerid, 414.299, 186.000 + 24.0 * row, "LD_BEAT:chit");
     PlayerTextDrawTextSize(playerid, gPRowsTDs[playerid][row][2], 8.100, 9.597);
     PlayerTextDrawAlignment(playerid, gPRowsTDs[playerid][row][2], TEXT_DRAW_ALIGN_LEFT);
     PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][2], 0x131C2AFF);
@@ -440,7 +454,7 @@ static CreateRowTDs(playerid, row, productID, item, itemPrice, indexCart) {
     PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][2], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPRowsTDs[playerid][row][2], true);
 
-    gPRowsTDs[playerid][row][3] = CreatePlayerTextDraw(playerid, 414.299, 201.000 + 24.0 * row, "LD_BEAT:chit");
+    gPRowsTDs[playerid][row][3] = CreatePlayerTextDraw(playerid, 223.000, 201.000 + 24.0 * row, "LD_BEAT:chit");
     PlayerTextDrawTextSize(playerid, gPRowsTDs[playerid][row][3], 8.100, 9.597);
     PlayerTextDrawAlignment(playerid, gPRowsTDs[playerid][row][3], TEXT_DRAW_ALIGN_LEFT);
     PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][3], 0x131C2AFF);
@@ -450,8 +464,8 @@ static CreateRowTDs(playerid, row, productID, item, itemPrice, indexCart) {
     PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][3], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPRowsTDs[playerid][row][3], true);
 
-    gPRowsTDs[playerid][row][4] = CreatePlayerTextDraw(playerid, 227.199, 187.498 + 24.0 * row, "LD_SPAC:white");
-    PlayerTextDrawTextSize(playerid, gPRowsTDs[playerid][row][4], 191.399, 21.500);
+    gPRowsTDs[playerid][row][4] = CreatePlayerTextDraw(playerid, 414.299, 201.000 + 24.0 * row, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPRowsTDs[playerid][row][4], 8.100, 9.597);
     PlayerTextDrawAlignment(playerid, gPRowsTDs[playerid][row][4], TEXT_DRAW_ALIGN_LEFT);
     PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][4], 0x131C2AFF);
     PlayerTextDrawSetShadow(playerid, gPRowsTDs[playerid][row][4], 0);
@@ -459,11 +473,9 @@ static CreateRowTDs(playerid, row, productID, item, itemPrice, indexCart) {
     PlayerTextDrawBackgroundColour(playerid, gPRowsTDs[playerid][row][4], 255);
     PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][4], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPRowsTDs[playerid][row][4], true);
-    PlayerTextDrawSetSelectable(playerid, gPRowsTDs[playerid][row][4], true);
-    PlayerTextDrawSetClick(playerid, gPRowsTDs[playerid][row][4], "EquipmentStore_SelectProduct", "iii", row, productID, indexCart);
 
-    gPRowsTDs[playerid][row][5] = CreatePlayerTextDraw(playerid, 224.298, 190.798 + 24.0 * row, "LD_SPAC:white");
-    PlayerTextDrawTextSize(playerid, gPRowsTDs[playerid][row][5], 196.899, 15.600);
+    gPRowsTDs[playerid][row][5] = CreatePlayerTextDraw(playerid, 227.199, 187.498 + 24.0 * row, "LD_SPAC:white");
+    PlayerTextDrawTextSize(playerid, gPRowsTDs[playerid][row][5], 191.399, 21.500);
     PlayerTextDrawAlignment(playerid, gPRowsTDs[playerid][row][5], TEXT_DRAW_ALIGN_LEFT);
     PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][5], 0x131C2AFF);
     PlayerTextDrawSetShadow(playerid, gPRowsTDs[playerid][row][5], 0);
@@ -472,60 +484,80 @@ static CreateRowTDs(playerid, row, productID, item, itemPrice, indexCart) {
     PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][5], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPRowsTDs[playerid][row][5], true);
 
-    gPRowsTDs[playerid][row][6] = CreatePlayerTextDraw(playerid, 227.498, 189.897 + 24.0 * row, "_");
-    PlayerTextDrawTextSize(playerid, gPRowsTDs[playerid][row][6], 15.500, 16.100);
+    gPRowsTDs[playerid][row][6] = CreatePlayerTextDraw(playerid, 224.298, 190.798 + 24.0 * row, "LD_SPAC:white");
+    PlayerTextDrawTextSize(playerid, gPRowsTDs[playerid][row][6], 196.899, 15.600);
     PlayerTextDrawAlignment(playerid, gPRowsTDs[playerid][row][6], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][6], -1);
+    PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][6], 0x131C2AFF);
     PlayerTextDrawSetShadow(playerid, gPRowsTDs[playerid][row][6], 0);
     PlayerTextDrawSetOutline(playerid, gPRowsTDs[playerid][row][6], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPRowsTDs[playerid][row][6], 185670399);
-    PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][6], TEXT_DRAW_FONT_MODEL_PREVIEW);
-    PlayerTextDrawSetProportional(playerid, gPRowsTDs[playerid][row][6], false);
-    PlayerTextDrawSetPreviewModel(playerid, gPRowsTDs[playerid][row][6], itemPreviewModel);
-    PlayerTextDrawSetPreviewRot(playerid, gPRowsTDs[playerid][row][6], itemPreviewRotX, itemPreviewRotY, itemPreviewRotZ, itemPreviewZoom);
-    PlayerTextDrawSetPreviewVehicleColours(playerid, gPRowsTDs[playerid][row][6], 0, 0);
+    PlayerTextDrawBackgroundColour(playerid, gPRowsTDs[playerid][row][6], 255);
+    PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][6], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawSetProportional(playerid, gPRowsTDs[playerid][row][6], true);
 
-    gPRowsTDs[playerid][row][7] = CreatePlayerTextDraw(playerid, 248.899, 193.699 + 24.0 * row, Item_GetName(item));
-    PlayerTextDrawLetterSize(playerid, gPRowsTDs[playerid][row][7], 0.140, 0.828);
+    gPRowsTDs[playerid][row][7] = CreatePlayerTextDraw(playerid, 227.498, 189.897 + 24.0 * row, "_");
+    PlayerTextDrawTextSize(playerid, gPRowsTDs[playerid][row][7], 15.500, 16.100);
     PlayerTextDrawAlignment(playerid, gPRowsTDs[playerid][row][7], TEXT_DRAW_ALIGN_LEFT);
     PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][7], -1);
     PlayerTextDrawSetShadow(playerid, gPRowsTDs[playerid][row][7], 0);
     PlayerTextDrawSetOutline(playerid, gPRowsTDs[playerid][row][7], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPRowsTDs[playerid][row][7], 150);
-    PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][7], TEXT_DRAW_FONT_1);
-    PlayerTextDrawSetProportional(playerid, gPRowsTDs[playerid][row][7], true);
+    PlayerTextDrawBackgroundColour(playerid, gPRowsTDs[playerid][row][7], 185670399);
+    PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][7], TEXT_DRAW_FONT_MODEL_PREVIEW);
+    PlayerTextDrawSetProportional(playerid, gPRowsTDs[playerid][row][7], false);
+    PlayerTextDrawSetPreviewModel(playerid, gPRowsTDs[playerid][row][7], itemPreviewModel);
+    PlayerTextDrawSetPreviewRot(playerid, gPRowsTDs[playerid][row][7], itemPreviewRotX, itemPreviewRotY, itemPreviewRotZ, itemPreviewZoom);
+    PlayerTextDrawSetPreviewVehicleColours(playerid, gPRowsTDs[playerid][row][7], 0, 0);
 
-    gPRowsTDs[playerid][row][8] = CreatePlayerTextDraw(playerid, 279.699, 193.699 + 24.0 * row, "/ R$");
+    gPRowsTDs[playerid][row][8] = CreatePlayerTextDraw(playerid, 248.899, 193.699 + 24.0 * row, Item_GetName(item));
     PlayerTextDrawLetterSize(playerid, gPRowsTDs[playerid][row][8], 0.140, 0.828);
     PlayerTextDrawAlignment(playerid, gPRowsTDs[playerid][row][8], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][8], 185670399);
+    PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][8], -1);
     PlayerTextDrawSetShadow(playerid, gPRowsTDs[playerid][row][8], 0);
     PlayerTextDrawSetOutline(playerid, gPRowsTDs[playerid][row][8], 0);
     PlayerTextDrawBackgroundColour(playerid, gPRowsTDs[playerid][row][8], 150);
     PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][8], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPRowsTDs[playerid][row][8], true);
 
-    gPRowsTDs[playerid][row][9] = CreatePlayerTextDraw(playerid, 291.799, 193.699 + 24.0 * row, FormatNumberWithDots(itemPrice));
+    gPRowsTDs[playerid][row][9] = CreatePlayerTextDraw(playerid, 279.699, 193.699 + 24.0 * row, "/ R$");
     PlayerTextDrawLetterSize(playerid, gPRowsTDs[playerid][row][9], 0.140, 0.828);
     PlayerTextDrawAlignment(playerid, gPRowsTDs[playerid][row][9], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][9], 1769375999);
+    PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][9], 185670399);
     PlayerTextDrawSetShadow(playerid, gPRowsTDs[playerid][row][9], 0);
     PlayerTextDrawSetOutline(playerid, gPRowsTDs[playerid][row][9], 0);
     PlayerTextDrawBackgroundColour(playerid, gPRowsTDs[playerid][row][9], 150);
     PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][9], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPRowsTDs[playerid][row][9], true);
 
-    gPRowsTDs[playerid][row][10] = CreatePlayerTextDraw(playerid, 407.199, 193.098 + 24.0 * row, "LD_SPAC:white");
-    PlayerTextDrawTextSize(playerid, gPRowsTDs[playerid][row][10], 9.100, 10.199);
+    gPRowsTDs[playerid][row][10] = CreatePlayerTextDraw(playerid, 291.799, 193.699 + 24.0 * row, FormatNumberWithDots(itemPrice));
+    PlayerTextDrawLetterSize(playerid, gPRowsTDs[playerid][row][10], 0.140, 0.828);
     PlayerTextDrawAlignment(playerid, gPRowsTDs[playerid][row][10], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][10], indexCart != -1 ? COLOUR_WINS : 1769375999);
+    PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][10], 1769375999);
     PlayerTextDrawSetShadow(playerid, gPRowsTDs[playerid][row][10], 0);
     PlayerTextDrawSetOutline(playerid, gPRowsTDs[playerid][row][10], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPRowsTDs[playerid][row][10], 255);
-    PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][10], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawBackgroundColour(playerid, gPRowsTDs[playerid][row][10], 150);
+    PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][10], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPRowsTDs[playerid][row][10], true);
-    PlayerTextDrawSetSelectable(playerid, gPRowsTDs[playerid][row][10], true);
-    PlayerTextDrawSetClick(playerid, gPRowsTDs[playerid][row][10], "EquipmentStore_AddToCart", "iii", row, productID, indexCart);
+
+    gPRowsTDs[playerid][row][11] = CreatePlayerTextDraw(playerid, 407.199, 193.098 + 24.0 * row, "LD_SPAC:white");
+    PlayerTextDrawTextSize(playerid, gPRowsTDs[playerid][row][11], 9.100, 10.199);
+    PlayerTextDrawAlignment(playerid, gPRowsTDs[playerid][row][11], TEXT_DRAW_ALIGN_LEFT);
+    PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][11], 0);
+    PlayerTextDrawSetShadow(playerid, gPRowsTDs[playerid][row][11], 0);
+    PlayerTextDrawSetOutline(playerid, gPRowsTDs[playerid][row][11], 0);
+    PlayerTextDrawBackgroundColour(playerid, gPRowsTDs[playerid][row][11], 0);
+    PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][11], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawSetProportional(playerid, gPRowsTDs[playerid][row][11], true);
+    PlayerTextDrawSetSelectable(playerid, gPRowsTDs[playerid][row][11], true);
+    PlayerTextDrawSetClick(playerid, gPRowsTDs[playerid][row][11], "EquipmentStore_AddToCart", "iii", row, productID, indexCart);
+
+    gPRowsTDs[playerid][row][12] = CreatePlayerTextDraw(playerid, 407.199, 193.098 + 24.0 * row, "LD_SPAC:white");
+    PlayerTextDrawTextSize(playerid, gPRowsTDs[playerid][row][12], 9.100, 10.199);
+    PlayerTextDrawAlignment(playerid, gPRowsTDs[playerid][row][12], TEXT_DRAW_ALIGN_LEFT);
+    PlayerTextDrawColour(playerid, gPRowsTDs[playerid][row][12], indexCart != -1 ? COLOUR_WINS : 1769375999);
+    PlayerTextDrawSetShadow(playerid, gPRowsTDs[playerid][row][12], 0);
+    PlayerTextDrawSetOutline(playerid, gPRowsTDs[playerid][row][12], 0);
+    PlayerTextDrawBackgroundColour(playerid, gPRowsTDs[playerid][row][12], 255);
+    PlayerTextDrawFont(playerid, gPRowsTDs[playerid][row][12], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawSetProportional(playerid, gPRowsTDs[playerid][row][12], true);
 }
 
 static CreateBaseTDs(playerid) {
@@ -699,21 +731,22 @@ static CreateBaseTDs(playerid) {
     PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][16], 150);
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][16], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][16], true);
-    PlayerTextDrawSetSelectable(playerid, gPBaseTDs[playerid][16], true);
-    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][16], "EquipmentStore_SetCategory", "i", 0);
 
-    gPBaseTDs[playerid][17] = CreatePlayerTextDraw(playerid, 268.596, 163.899, "LD_BEAT:chit");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][17], 17.697, 21.099);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][17], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][17], 50860287);
+    gPBaseTDs[playerid][17] = CreatePlayerTextDraw(playerid, 246.498, 169.798, "Armas");
+    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][17], 0.158, 0.888);
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][17], 7.000, 37.000);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][17], TEXT_DRAW_ALIGN_CENTER);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][17], -1);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][17], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][17], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][17], 255);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][17], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][17], 150);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][17], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][17], true);
+    PlayerTextDrawSetSelectable(playerid, gPBaseTDs[playerid][17], true);
+    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][17], "EquipmentStore_SetCategory", "i", 0);
 
-    gPBaseTDs[playerid][18] = CreatePlayerTextDraw(playerid, 277.100, 167.097, "LD_SPAC:white");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][18], 31.597, 14.496);
+    gPBaseTDs[playerid][18] = CreatePlayerTextDraw(playerid, 268.596, 163.899, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][18], 17.697, 21.099);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][18], TEXT_DRAW_ALIGN_LEFT);
     PlayerTextDrawColour(playerid, gPBaseTDs[playerid][18], 50860287);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][18], 0);
@@ -722,8 +755,8 @@ static CreateBaseTDs(playerid) {
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][18], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][18], true);
 
-    gPBaseTDs[playerid][19] = CreatePlayerTextDraw(playerid, 300.497, 163.899, "LD_BEAT:chit");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][19], 17.697, 21.099);
+    gPBaseTDs[playerid][19] = CreatePlayerTextDraw(playerid, 277.100, 167.097, "LD_SPAC:white");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][19], 31.597, 14.496);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][19], TEXT_DRAW_ALIGN_LEFT);
     PlayerTextDrawColour(playerid, gPBaseTDs[playerid][19], 50860287);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][19], 0);
@@ -732,40 +765,41 @@ static CreateBaseTDs(playerid) {
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][19], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][19], true);
 
-    gPBaseTDs[playerid][20] = CreatePlayerTextDraw(playerid, 293.497, 169.798, "Municoes");
-    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][20], 0.158, 0.888);
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][20], 7.000, 37.000);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][20], TEXT_DRAW_ALIGN_CENTER);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][20], 0x131C2AFF);
+    gPBaseTDs[playerid][20] = CreatePlayerTextDraw(playerid, 300.497, 163.899, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][20], 17.697, 21.099);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][20], TEXT_DRAW_ALIGN_LEFT);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][20], 50860287);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][20], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][20], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][20], 150);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][20], TEXT_DRAW_FONT_1);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][20], 255);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][20], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][20], true);
-    PlayerTextDrawSetSelectable(playerid, gPBaseTDs[playerid][20], true);
-    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][20], "EquipmentStore_SetCategory", "i", 1);
 
-    gPBaseTDs[playerid][21] = CreatePlayerTextDraw(playerid, 315.596, 163.899, "LD_BEAT:chit");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][21], 17.697, 21.099);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][21], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][21], 50860287);
+    gPBaseTDs[playerid][21] = CreatePlayerTextDraw(playerid, 293.497, 169.798, "Municoes");
+    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][21], 0.158, 0.888);
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][21], 7.000, 37.000);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][21], TEXT_DRAW_ALIGN_CENTER);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][21], 0x131C2AFF);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][21], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][21], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][21], 255);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][21], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][21], 150);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][21], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][21], true);
 
-    gPBaseTDs[playerid][22] = CreatePlayerTextDraw(playerid, 324.100, 167.097, "LD_SPAC:white");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][22], 31.597, 14.496);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][22], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][22], 50860287);
+    gPBaseTDs[playerid][22] = CreatePlayerTextDraw(playerid, 293.497, 169.798, "Municoes");
+    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][22], 0.158, 0.888);
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][22], 7.000, 37.000);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][22], TEXT_DRAW_ALIGN_CENTER);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][22], 0x131C2AFF);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][22], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][22], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][22], 255);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][22], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][22], 150);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][22], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][22], true);
+    PlayerTextDrawSetSelectable(playerid, gPBaseTDs[playerid][22], true);
+    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][22], "EquipmentStore_SetCategory", "i", 1);
 
-    gPBaseTDs[playerid][23] = CreatePlayerTextDraw(playerid, 347.497, 163.899, "LD_BEAT:chit");
+    gPBaseTDs[playerid][23] = CreatePlayerTextDraw(playerid, 315.596, 163.899, "LD_BEAT:chit");
     PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][23], 17.697, 21.099);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][23], TEXT_DRAW_ALIGN_LEFT);
     PlayerTextDrawColour(playerid, gPBaseTDs[playerid][23], 50860287);
@@ -775,280 +809,363 @@ static CreateBaseTDs(playerid) {
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][23], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][23], true);
 
-    gPBaseTDs[playerid][24] = CreatePlayerTextDraw(playerid, 340.497, 169.798, "Outros");
-    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][24], 0.158, 0.888);
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][24], 7.000, 37.000);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][24], TEXT_DRAW_ALIGN_CENTER);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][24], 0x131C2AFF);
+    gPBaseTDs[playerid][24] = CreatePlayerTextDraw(playerid, 324.100, 167.097, "LD_SPAC:white");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][24], 31.597, 14.496);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][24], TEXT_DRAW_ALIGN_LEFT);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][24], 50860287);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][24], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][24], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][24], 150);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][24], TEXT_DRAW_FONT_1);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][24], 255);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][24], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][24], true);
-    PlayerTextDrawSetSelectable(playerid, gPBaseTDs[playerid][24], true);
-    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][24], "EquipmentStore_SetCategory", "i", 2);
 
-    gPBaseTDs[playerid][25] = CreatePlayerTextDraw(playerid, 221.798, 283.600, "LD_BEAT:chit");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][25], 16.500, 20.700);
+    gPBaseTDs[playerid][25] = CreatePlayerTextDraw(playerid, 347.497, 163.899, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][25], 17.697, 21.099);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][25], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][25], 961110271);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][25], 50860287);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][25], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][25], 0);
     PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][25], 255);
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][25], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][25], true);
-    PlayerTextDrawSetSelectable(playerid, gPBaseTDs[playerid][25], true);
-    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][25], "EquipmentStore_AdvancePage", "i", false);
 
-    gPBaseTDs[playerid][26] = CreatePlayerTextDraw(playerid, 407.497, 283.600, "LD_BEAT:chit");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][26], 16.500, 20.700);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][26], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][26], 961110271);
+    gPBaseTDs[playerid][26] = CreatePlayerTextDraw(playerid, 340.497, 169.798, "Outros");
+    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][26], 0.158, 0.888);
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][26], 7.000, 37.000);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][26], TEXT_DRAW_ALIGN_CENTER);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][26], 0x131C2AFF);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][26], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][26], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][26], 255);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][26], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][26], 150);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][26], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][26], true);
-    PlayerTextDrawSetSelectable(playerid, gPBaseTDs[playerid][26], true);
-    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][26], "EquipmentStore_AdvancePage", "i", true);
 
-    gPBaseTDs[playerid][27] = CreatePlayerTextDraw(playerid, 414.497, 290.000, ">");
-    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][27], 0.140, 0.828);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][27], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][27], -1);
+    gPBaseTDs[playerid][27] = CreatePlayerTextDraw(playerid, 340.497, 169.798, "Outros");
+    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][27], 0.158, 0.888);
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][27], 7.000, 37.000);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][27], TEXT_DRAW_ALIGN_CENTER);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][27], 0x131C2AFF);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][27], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][27], 0);
     PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][27], 150);
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][27], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][27], true);
+    PlayerTextDrawSetSelectable(playerid, gPBaseTDs[playerid][27], true);
+    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][27], "EquipmentStore_SetCategory", "i", 2);
 
-    gPBaseTDs[playerid][28] = CreatePlayerTextDraw(playerid, 228.098, 290.000, "<");
-    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][28], 0.140, 0.828);
+    gPBaseTDs[playerid][28] = CreatePlayerTextDraw(playerid, 221.798, 283.600, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][28], 16.500, 20.700);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][28], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][28], -1);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][28], 961110271);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][28], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][28], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][28], 150);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][28], TEXT_DRAW_FONT_1);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][28], 255);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][28], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][28], true);
 
-    gPBaseTDs[playerid][29] = CreatePlayerTextDraw(playerid, 322.700, 290.000, "");
-    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][29], 0.140, 0.828);
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][29], 0.000, 190.000);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][29], TEXT_DRAW_ALIGN_CENTER);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][29], -1);
+    gPBaseTDs[playerid][29] = CreatePlayerTextDraw(playerid, 407.497, 283.600, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][29], 16.500, 20.700);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][29], TEXT_DRAW_ALIGN_LEFT);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][29], 961110271);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][29], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][29], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][29], 150);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][29], TEXT_DRAW_FONT_1);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][29], 255);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][29], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][29], true);
 
-    gPBaseTDs[playerid][30] = CreatePlayerTextDraw(playerid, 221.598, 320.997, "LD_BEAT:chit");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][30], 19.599, 24.499);
+    gPBaseTDs[playerid][30] = CreatePlayerTextDraw(playerid, 221.798, 283.600, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][30], 16.500, 20.700);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][30], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][30], 50860287);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][30], 961110271);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][30], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][30], 0);
     PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][30], 255);
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][30], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][30], true);
+    PlayerTextDrawSetSelectable(playerid, gPBaseTDs[playerid][30], true);
+    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][30], "EquipmentStore_AdvancePage", "i", false);
 
-    gPBaseTDs[playerid][31] = CreatePlayerTextDraw(playerid, 230.100, 324.898, "LD_SPAC:white");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][31], 185.798, 16.395);
+    gPBaseTDs[playerid][31] = CreatePlayerTextDraw(playerid, 407.497, 283.600, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][31], 16.500, 20.700);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][31], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][31], 50860287);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][31], 961110271);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][31], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][31], 0);
     PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][31], 255);
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][31], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][31], true);
+    PlayerTextDrawSetSelectable(playerid, gPBaseTDs[playerid][31], true);
+    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][31], "EquipmentStore_AdvancePage", "i", true);
 
-    gPBaseTDs[playerid][32] = CreatePlayerTextDraw(playerid, 404.997, 320.997, "LD_BEAT:chit");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][32], 19.599, 24.499);
+    gPBaseTDs[playerid][32] = CreatePlayerTextDraw(playerid, 414.497, 290.000, ">");
+    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][32], 0.140, 0.828);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][32], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][32], 50860287);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][32], -1);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][32], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][32], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][32], 255);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][32], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][32], 150);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][32], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][32], true);
 
-    gPBaseTDs[playerid][33] = CreatePlayerTextDraw(playerid, 322.799, 328.700, "Quantidade");
-    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][33], 0.140, 0.837);
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][33], 7.098, 188.000);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][33], TEXT_DRAW_ALIGN_CENTER);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][33], 1769375999);
+    gPBaseTDs[playerid][33] = CreatePlayerTextDraw(playerid, 228.098, 290.000, "<");
+    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][33], 0.140, 0.828);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][33], TEXT_DRAW_ALIGN_LEFT);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][33], -1);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][33], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][33], 0);
     PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][33], 150);
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][33], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][33], true);
-    PlayerTextDrawSetSelectable(playerid, gPBaseTDs[playerid][33], true);
-    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][33], "EquipmentStore_SetAmount");
 
-    gPBaseTDs[playerid][34] = CreatePlayerTextDraw(playerid, 221.598, 340.997, "LD_BEAT:chit");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][34], 19.599, 24.499);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][34], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][34], 242482943);
+    gPBaseTDs[playerid][34] = CreatePlayerTextDraw(playerid, 322.700, 290.000, "");
+    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][34], 0.140, 0.828);
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][34], 0.000, 190.000);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][34], TEXT_DRAW_ALIGN_CENTER);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][34], -1);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][34], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][34], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][34], 255);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][34], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][34], 150);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][34], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][34], true);
 
-    gPBaseTDs[playerid][35] = CreatePlayerTextDraw(playerid, 230.100, 344.798, "LD_SPAC:white");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][35], 185.798, 16.595);
+    gPBaseTDs[playerid][35] = CreatePlayerTextDraw(playerid, 221.598, 320.997, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][35], 19.599, 24.499);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][35], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][35], 242482943);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][35], 50860287);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][35], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][35], 0);
     PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][35], 255);
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][35], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][35], true);
 
-    gPBaseTDs[playerid][36] = CreatePlayerTextDraw(playerid, 404.997, 340.997, "LD_BEAT:chit");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][36], 19.599, 24.499);
+    gPBaseTDs[playerid][36] = CreatePlayerTextDraw(playerid, 230.100, 324.898, "LD_SPAC:white");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][36], 185.798, 16.395);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][36], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][36], 242482943);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][36], 50860287);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][36], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][36], 0);
     PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][36], 255);
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][36], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][36], true);
 
-    gPBaseTDs[playerid][37] = CreatePlayerTextDraw(playerid, 322.799, 349.100, "COMPRAR EQUIPAMENTOS");
-    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][37], 0.140, 0.819);
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][37], 7.098, 188.000);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][37], TEXT_DRAW_ALIGN_CENTER);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][37], -1);
+    gPBaseTDs[playerid][37] = CreatePlayerTextDraw(playerid, 404.997, 320.997, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][37], 19.599, 24.499);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][37], TEXT_DRAW_ALIGN_LEFT);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][37], 50860287);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][37], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][37], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][37], 150);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][37], TEXT_DRAW_FONT_1);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][37], 255);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][37], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][37], true);
-    PlayerTextDrawSetSelectable(playerid, gPBaseTDs[playerid][37], true);
-    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][37], "EquipmentStore_MakeThePurchase");
 
-    gPBaseTDs[playerid][38] = CreatePlayerTextDraw(playerid, 410.898, 140.095, "LD_SPAC:white");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][38], 12.696, 13.298);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][38], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][38], 1125389823);
+    gPBaseTDs[playerid][38] = CreatePlayerTextDraw(playerid, 322.799, 328.700, "Quantidade");
+    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][38], 0.140, 0.837);
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][38], 7.098, 188.000);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][38], TEXT_DRAW_ALIGN_CENTER);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][38], 1769375999);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][38], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][38], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][38], 255);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][38], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][38], 150);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][38], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][38], true);
 
-    gPBaseTDs[playerid][39] = CreatePlayerTextDraw(playerid, 417.799, 135.298, "LD_BEAT:chit");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][39], 9.498, 11.298);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][39], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][39], 1125389823);
+    gPBaseTDs[playerid][39] = CreatePlayerTextDraw(playerid, 322.799, 328.700, "__________");
+    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][39], 0.140, 0.837);
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][39], 7.098, 188.000);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][39], TEXT_DRAW_ALIGN_CENTER);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][39], 1769375999);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][39], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][39], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][39], 255);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][39], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][39], 150);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][39], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][39], true);
+    PlayerTextDrawSetSelectable(playerid, gPBaseTDs[playerid][39], true);
+    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][39], "EquipmentStore_SetAmount");
 
-    gPBaseTDs[playerid][40] = CreatePlayerTextDraw(playerid, 406.898, 135.298, "LD_BEAT:chit");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][40], 9.498, 11.298);
+    gPBaseTDs[playerid][40] = CreatePlayerTextDraw(playerid, 221.598, 340.997, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][40], 19.599, 24.499);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][40], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][40], 1125389823);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][40], 242482943);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][40], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][40], 0);
     PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][40], 255);
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][40], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][40], true);
 
-    gPBaseTDs[playerid][41] = CreatePlayerTextDraw(playerid, 406.898, 147.298, "LD_BEAT:chit");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][41], 9.498, 11.298);
+    gPBaseTDs[playerid][41] = CreatePlayerTextDraw(playerid, 230.100, 344.798, "LD_SPAC:white");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][41], 185.798, 16.595);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][41], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][41], 1125389823);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][41], 242482943);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][41], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][41], 0);
     PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][41], 255);
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][41], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][41], true);
 
-    gPBaseTDs[playerid][42] = CreatePlayerTextDraw(playerid, 417.799, 147.298, "LD_BEAT:chit");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][42], 9.498, 11.298);
+    gPBaseTDs[playerid][42] = CreatePlayerTextDraw(playerid, 404.997, 340.997, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][42], 19.599, 24.499);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][42], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][42], 1125389823);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][42], 242482943);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][42], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][42], 0);
     PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][42], 255);
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][42], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][42], true);
 
-    gPBaseTDs[playerid][43] = CreatePlayerTextDraw(playerid, 410.898, 136.996, "LD_SPAC:white");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][43], 12.696, 19.798);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][43], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][43], 1125389823);
+    gPBaseTDs[playerid][43] = CreatePlayerTextDraw(playerid, 322.799, 349.100, "COMPRAR EQUIPAMENTOS");
+    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][43], 0.140, 0.819);
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][43], 7.098, 188.000);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][43], TEXT_DRAW_ALIGN_CENTER);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][43], -1);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][43], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][43], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][43], 255);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][43], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][43], 150);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][43], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][43], true);
 
-    gPBaseTDs[playerid][44] = CreatePlayerTextDraw(playerid, 408.398, 140.095, "LD_SPAC:white");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][44], 17.496, 13.298);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][44], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][44], 1125389823);
+    gPBaseTDs[playerid][44] = CreatePlayerTextDraw(playerid, 322.799, 349.100, "COMPRAR EQUIPAMENTOS");
+    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][44], 0.140, 0.819);
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][44], 7.098, 188.000);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][44], TEXT_DRAW_ALIGN_CENTER);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][44], -1);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][44], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][44], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][44], 255);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][44], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][44], 150);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][44], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][44], true);
     PlayerTextDrawSetSelectable(playerid, gPBaseTDs[playerid][44], true);
-    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][44], "EquipmentStore_Close");
+    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][44], "EquipmentStore_MakeThePurchase");
 
-    gPBaseTDs[playerid][45] = CreatePlayerTextDraw(playerid, 412.696, 140.996, "<");
-    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][45], 0.200, 1.228);
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][45], 6.498, 110.000);
+    gPBaseTDs[playerid][45] = CreatePlayerTextDraw(playerid, 410.898, 140.095, "LD_SPAC:white");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][45], 12.696, 13.298);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][45], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][45], -1455669505);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][45], 1125389823);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][45], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][45], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][45], 150);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][45], TEXT_DRAW_FONT_1);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][45], 255);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][45], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][45], true);
 
-    gPBaseTDs[playerid][46] = CreatePlayerTextDraw(playerid, 413.799, 146.597, "LD_SPAC:white");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][46], 7.296, 0.898);
+    gPBaseTDs[playerid][46] = CreatePlayerTextDraw(playerid, 417.799, 135.298, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][46], 9.498, 11.298);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][46], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][46], -1455669505);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][46], 1125389823);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][46], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][46], 0);
     PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][46], 255);
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][46], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][46], true);
 
-    gPBaseTDs[playerid][47] = CreatePlayerTextDraw(playerid, 223.397, 212.496, "PARTICLE:lamp_shad_64");
-    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][47], 204.100, 158.000);
+    gPBaseTDs[playerid][47] = CreatePlayerTextDraw(playerid, 406.898, 135.298, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][47], 9.498, 11.298);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][47], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][47], -236);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][47], 1125389823);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][47], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][47], 0);
     PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][47], 255);
     PlayerTextDrawFont(playerid, gPBaseTDs[playerid][47], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][47], true);
 
-    gPBaseTDs[playerid][48] = CreatePlayerTextDraw(playerid, 228.098, 308.100, "Valor Total:");
-    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][48], 0.140, 0.828);
+    gPBaseTDs[playerid][48] = CreatePlayerTextDraw(playerid, 406.898, 147.298, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][48], 9.498, 11.298);
     PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][48], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][48], 1567193855);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][48], 1125389823);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][48], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][48], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][48], 150);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][48], TEXT_DRAW_FONT_1);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][48], 255);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][48], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][48], true);
 
-    gPBaseTDs[playerid][49] = CreatePlayerTextDraw(playerid, 415.898, 308.100, "");
-    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][49], 0.140, 0.828);
-    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][49], TEXT_DRAW_ALIGN_RIGHT);
-    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][49], -1);
+    gPBaseTDs[playerid][49] = CreatePlayerTextDraw(playerid, 417.799, 147.298, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][49], 9.498, 11.298);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][49], TEXT_DRAW_ALIGN_LEFT);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][49], 1125389823);
     PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][49], 0);
     PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][49], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][49], 150);
-    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][49], TEXT_DRAW_FONT_1);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][49], 255);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][49], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][49], true);
+
+    gPBaseTDs[playerid][50] = CreatePlayerTextDraw(playerid, 410.898, 136.996, "LD_SPAC:white");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][50], 12.696, 19.798);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][50], TEXT_DRAW_ALIGN_LEFT);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][50], 1125389823);
+    PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][50], 0);
+    PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][50], 0);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][50], 255);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][50], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][50], true);
+
+    gPBaseTDs[playerid][51] = CreatePlayerTextDraw(playerid, 408.398, 140.095, "LD_SPAC:white");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][51], 17.496, 13.298);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][51], TEXT_DRAW_ALIGN_LEFT);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][51], 1125389823);
+    PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][51], 0);
+    PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][51], 0);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][51], 255);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][51], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][51], true);
+
+    gPBaseTDs[playerid][52] = CreatePlayerTextDraw(playerid, 408.398, 140.095, "LD_SPAC:white");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][52], 17.496, 13.298);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][52], TEXT_DRAW_ALIGN_LEFT);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][52], 1125389823);
+    PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][52], 0);
+    PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][52], 0);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][52], 255);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][52], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][52], true);
+    PlayerTextDrawSetSelectable(playerid, gPBaseTDs[playerid][52], true);
+    PlayerTextDrawSetClick(playerid, gPBaseTDs[playerid][52], "EquipmentStore_Close");
+
+    gPBaseTDs[playerid][53] = CreatePlayerTextDraw(playerid, 412.696, 140.996, "<");
+    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][53], 0.200, 1.228);
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][53], 6.498, 110.000);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][53], TEXT_DRAW_ALIGN_LEFT);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][53], -1455669505);
+    PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][53], 0);
+    PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][53], 0);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][53], 150);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][53], TEXT_DRAW_FONT_1);
+    PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][53], true);
+
+    gPBaseTDs[playerid][54] = CreatePlayerTextDraw(playerid, 413.799, 146.597, "LD_SPAC:white");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][54], 7.296, 0.898);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][54], TEXT_DRAW_ALIGN_LEFT);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][54], -1455669505);
+    PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][54], 0);
+    PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][54], 0);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][54], 255);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][54], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][54], true);
+
+    gPBaseTDs[playerid][55] = CreatePlayerTextDraw(playerid, 223.397, 212.496, "PARTICLE:lamp_shad_64");
+    PlayerTextDrawTextSize(playerid, gPBaseTDs[playerid][55], 204.100, 158.000);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][55], TEXT_DRAW_ALIGN_LEFT);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][55], -236);
+    PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][55], 0);
+    PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][55], 0);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][55], 255);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][55], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][55], true);
+
+    gPBaseTDs[playerid][56] = CreatePlayerTextDraw(playerid, 228.098, 308.100, "Valor Total:");
+    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][56], 0.140, 0.828);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][56], TEXT_DRAW_ALIGN_LEFT);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][56], 1567193855);
+    PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][56], 0);
+    PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][56], 0);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][56], 150);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][56], TEXT_DRAW_FONT_1);
+    PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][56], true);
+
+    gPBaseTDs[playerid][57] = CreatePlayerTextDraw(playerid, 415.898, 308.100, "");
+    PlayerTextDrawLetterSize(playerid, gPBaseTDs[playerid][57], 0.140, 0.828);
+    PlayerTextDrawAlignment(playerid, gPBaseTDs[playerid][57], TEXT_DRAW_ALIGN_RIGHT);
+    PlayerTextDrawColour(playerid, gPBaseTDs[playerid][57], -1);
+    PlayerTextDrawSetShadow(playerid, gPBaseTDs[playerid][57], 0);
+    PlayerTextDrawSetOutline(playerid, gPBaseTDs[playerid][57], 0);
+    PlayerTextDrawBackgroundColour(playerid, gPBaseTDs[playerid][57], 150);
+    PlayerTextDrawFont(playerid, gPBaseTDs[playerid][57], TEXT_DRAW_FONT_1);
+    PlayerTextDrawSetProportional(playerid, gPBaseTDs[playerid][57], true);
 }

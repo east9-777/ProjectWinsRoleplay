@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: SQL/House.sql
- *  Created at: 07/05/2025 20:46
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  All rights reserved.
  *
@@ -10,7 +7,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 CREATE TABLE IF NOT EXISTS `Houses` (
-    `ID` INTEGER PRIMARY KEY NOT NULL, 
+    `ID` INTEGER PRIMARY KEY NOT NULL,
     `CharOwner` INTEGER DEFAULT 0,
     `IsLocked` INTEGER DEFAULT 1,
     `Interior` INTEGER NOT NULL,

@@ -127,7 +127,7 @@ CMD:kick(playerid, const params[]) {
     new targetid;
 
     if (sscanf(params, "r", targetid))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /kick [Nome/ID]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /kick [Nome/ID]");
 
     CHECK_TARGET_ID(playerid, targetid);
     Kick(targetid);
@@ -142,7 +142,7 @@ CMD:silenciar(playerid, const params[]) {
     new targetid;
 
     if (sscanf(params, "r", targetid))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /silenciar [Nome/ID]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /silenciar [Nome/ID]");
 
     CHECK_TARGET_ID(playerid, targetid);
 
@@ -158,7 +158,7 @@ CMD:dessilenciar(playerid, const params[]) {
     new targetid;
 
     if (sscanf(params, "r", targetid))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /dessilenciar [Nome/ID]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /dessilenciar [Nome/ID]");
 
     CHECK_TARGET_ID(playerid, targetid);
 
@@ -174,7 +174,7 @@ CMD:ir(playerid, const params[]) {
     new targetid;
 
     if (sscanf(params, "r", targetid))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /ir [Nome/ID]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /ir [Nome/ID]");
 
     CHECK_TARGET_ID(playerid, targetid);
 
@@ -195,7 +195,7 @@ CMD:trazer(playerid, const params[]) {
     new targetid;
 
     if (sscanf(params, "r", targetid))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /trazer [Nome/ID]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /trazer [Nome/ID]");
 
     CHECK_TARGET_ID(playerid, targetid);
 
@@ -216,7 +216,7 @@ CMD:congelar(playerid, const params[]) {
     new targetid;
 
     if (sscanf(params, "r", targetid))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /congelar [Nome/ID]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /congelar [Nome/ID]");
 
     CHECK_TARGET_ID(playerid, targetid);
 
@@ -233,7 +233,7 @@ CMD:descongelar(playerid, const params[]) {
     new targetid;
 
     if (sscanf(params, "r", targetid))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /descongelar [Nome/ID]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /descongelar [Nome/ID]");
 
     CHECK_TARGET_ID(playerid, targetid);
 
@@ -259,7 +259,7 @@ CMD:cv(playerid, const params[]) {
     new vehicleModel;
 
     if (sscanf(params, "K<vehicle>(0)", vehicleModel))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /cv [Nome/ID]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /cv [Nome/ID]");
 
     if (vehicleModel == 0)
         return Notification_Show(playerid, eNotificationKind_Error, "MODELO DE VEICULO INVALIDO");
@@ -288,7 +288,7 @@ CMD:tv(playerid, const params[]) {
     new targetid;
 
     if (sscanf(params, "r", targetid))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /tv [Nome/ID]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /tv [Nome/ID]");
 
     CHECK_TARGET_ID(playerid, targetid);
 
@@ -345,7 +345,7 @@ CMD:reparar(playerid, const params[]) {
     new targetid;
 
     if (sscanf(params, "r", targetid))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /reparar [Nome/ID]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /reparar [Nome/ID]");
 
     CHECK_TARGET_ID(playerid, targetid);
 
@@ -366,7 +366,7 @@ CMD:adminan(playerid, const params[]) {
     new message[113];
 
     if (sscanf(params, "s[*]", sizeof message, message))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /adminan [Mensagem]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /adminan [Mensagem]");
 
     SendClientMessageToAll(-1, "{FFA500}[Administração] {FFFFFF}%s", message);
 
@@ -380,7 +380,7 @@ CMD:matar(playerid, const params[]) {
     new targetid;
 
     if (sscanf(params, "r", targetid))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /matar [Nome/ID]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /matar [Nome/ID]");
 
     CHECK_TARGET_ID(playerid, targetid);
     SetPlayerHealth(targetid, 0.0);
@@ -395,7 +395,7 @@ CMD:clima(playerid, const params[]) {
     new weatherid;
 
     if (sscanf(params, "i", weatherid))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /clima [Id]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /clima [Id]");
 
     if (weatherid < 0 || weatherid > 20)
         return Notification_Show(playerid, eNotificationKind_Error, "ID DE CLIMA INVALIDO");
@@ -412,7 +412,7 @@ CMD:hora(playerid, const params[]) {
     new hour;
 
     if (sscanf(params, "i", hour))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /hora [Hora]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /hora [Hora]");
 
     SetWorldTime(hour % 24);
 
@@ -426,7 +426,7 @@ CMD:vida(playerid, const params[]) {
     new targetid, health;
 
     if (sscanf(params, "ri", targetid, health))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /vida [Nome/ID] [Quantidade]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /vida [Nome/ID] [Quantidade]");
 
     CHECK_TARGET_ID(playerid, targetid);
 
@@ -443,7 +443,7 @@ CMD:colete(playerid, const params[]) {
     new targetid, armour;
 
     if (sscanf(params, "ri", targetid, armour))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /colete [Nome/ID] [Quantidade]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /colete [Nome/ID] [Quantidade]");
 
     CHECK_TARGET_ID(playerid, targetid);
 
@@ -460,7 +460,7 @@ CMD:fome(playerid, const params[]) {
     new targetid, amount;
 
     if (sscanf(params, "ri", targetid, amount))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /fome [Nome/ID] [Valor]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /fome [Nome/ID] [Valor]");
 
     CHECK_TARGET_ID(playerid, targetid);
 
@@ -480,7 +480,7 @@ CMD:sede(playerid, const params[]) {
     new targetid, amount;
 
     if (sscanf(params, "ri", targetid, amount))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /sede [Nome/ID] [Valor]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /sede [Nome/ID] [Valor]");
 
     CHECK_TARGET_ID(playerid, targetid);
 
@@ -500,7 +500,7 @@ CMD:skin(playerid, const params[]) {
     new targetid, skinid;
 
     if (sscanf(params, "ri", targetid, skinid))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /skin [Nome/ID] [SKIN]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /skin [Nome/ID] [SKIN]");
 
     CHECK_TARGET_ID(playerid, targetid);
 
@@ -517,7 +517,7 @@ CMD:dardinheiro(playerid, const params[]) {
     new targetid, amount;
 
     if (sscanf(params, "ri", targetid, amount))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /dardinheiro [Nome/ID] [Quantidade]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /dardinheiro [Nome/ID] [Quantidade]");
 
     CHECK_TARGET_ID(playerid, targetid);
 
@@ -533,7 +533,7 @@ CMD:daradmin(playerid, const params[]) {
     new targetid, level;
 
     if (sscanf(params, "ri", targetid, level))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /daradmin [Nome/ID] [Nivel (1 - 4)]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /daradmin [Nome/ID] [Nivel (1 - 4)]");
 
     CHECK_TARGET_ID(playerid, targetid);
 
@@ -576,7 +576,7 @@ CMD:trancarsv(playerid, const params[]) {
     new password[32];
 
     if (sscanf(params, "s[*]", sizeof password, password))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /trancarsv [Senha]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /trancarsv [Senha]");
 
     SendRconCommand(va_return("password %s", password));
     Notification_Show(playerid, eNotificationKind_Success, "SERVIDOR TRANCADO");
@@ -620,7 +620,7 @@ CMD:dardiamantes(playerid, const params[]) {
     new targetid, amount;
 
     if (sscanf(params, "ri", targetid, amount))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /dardiamantes [Nome/ID] [Quantidade]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /dardiamantes [Nome/ID] [Quantidade]");
 
     CHECK_TARGET_ID(playerid, targetid);
     Player_GiveDiamonds(targetid, amount);
@@ -635,7 +635,7 @@ CMD:darxp(playerid, const params[]) {
     new targetid, amount;
 
     if (sscanf(params, "ri", targetid, amount))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /darxp [Nome/ID] [Quantidade]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /darxp [Nome/ID] [Quantidade]");
 
     CHECK_TARGET_ID(playerid, targetid);
 

@@ -1,7 +1,4 @@
 /*---------------------------------------------------------------------------------------------
- *  File: SQL/Character.sql
- *  Created at: 07/05/2025 20:46
- *
  *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
  *  All rights reserved.
  *

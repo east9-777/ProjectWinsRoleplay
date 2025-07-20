@@ -38,7 +38,7 @@ CMD:rg(playerid, params[]) {
     new forplayerid;
 
     if (sscanf(params, "R(-1)", forplayerid))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /rg [Nome/ID]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /rg [Nome/ID]");
 
     if (forplayerid == -1)
         forplayerid = playerid;

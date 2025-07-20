@@ -48,7 +48,7 @@ CMD:pagar(playerid, const params[]) {
     new targetid, value;
 
     if (sscanf(params, "ri", targetid, value))
-        return SendClientMessage(playerid, COLOUR_ERROR, "Use: /pagar [Nome/ID] [Valor]");
+        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use: /pagar [Nome/ID] [Valor]");
 
     if (targetid == playerid)
         return Notification_Show(playerid, eNotificationKind_Error, "VOCÊ NÃO PODE PAGAR A SI MESMO");
