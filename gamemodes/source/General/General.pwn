@@ -25,4 +25,5 @@
 #include "source/General/LockpickArmourMaterialRoute.pwn"
 #include "source/General/CityHall.pwn"
 #include "source/General/JobAgency.pwn"
+#include "source/General/EntryExit.pwn"
 // #include "source/General/TrafficLight.pwn"

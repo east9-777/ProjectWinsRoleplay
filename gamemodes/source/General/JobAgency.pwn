@@ -439,33 +439,15 @@ static OnPlayerApproachMenu(playerid) {
     Interactable_AddToMenu(playerid, true, "Abrir menu", __addressof(Interaction_OpenMenu), 0);
 }
 
-static OnPlayerApproachEnterExit(playerid, vehicleid, bool:enter) {
-    if (vehicleid != INVALID_VEHICLE_ID)
-        return 1;
-
-    if (enter) {
-        SetPlayerVirtualWorld(playerid, 1);
-        SetPlayerPos(playerid, 1869.0881, -1851.0304, 966.4348);
-        SetPlayerFacingAngle(playerid, 180.2386);
-        SetCameraBehindPlayer(playerid);
-    }
-    else {
-        SetPlayerVirtualWorld(playerid, 0);
-        SetPlayerPos(playerid, 1310.1656, -1368.5676, 13.5509);
-    }
-
-    return 1;
-}
-
 hook OnGameModeInit() {
-    new enterMarker = CreateDynamicPickup(kEnExMarkerModel, 1, 1310.1569, -1366.7963, 13.5064, 0);
-    new exitMarker = CreateDynamicPickup(kEnExMarkerModel, 1, 1869.0734, -1850.3353, 966.4348, 1);
+    new menuLabel = CreateDynamic3DTextLabel(
+        "Pressione {909090}[Y]{FFFFFF} para interagir",
+        0xFFFFFFFF,
+        1869.0208, -1862.6899, 966.4348,
+        10.0,
+        .worldid = 1
+    );
 
-    format(gHugeBuffer, kHugeBufferLength, "Pressione {909090}[Y]{FFFFFF} para interagir");
-    new menuLabel = CreateDynamic3DTextLabel(gHugeBuffer, 0xFFFFFFFF, 1869.0208, -1862.6899, 966.4348, 10.0, .worldid = 1);
-
-    Interactable_Register(__addressof(OnPlayerApproachEnterExit), STREAMER_TYPE_PICKUP, enterMarker, true);
-    Interactable_Register(__addressof(OnPlayerApproachEnterExit), STREAMER_TYPE_PICKUP, exitMarker, false);
     Interactable_Register(__addressof(OnPlayerApproachMenu), STREAMER_TYPE_3D_TEXT_LABEL, menuLabel, false);
 
     return 1;
