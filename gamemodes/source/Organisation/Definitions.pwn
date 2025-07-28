@@ -13,6 +13,7 @@
 #define kOrganisation_InvalidID         -1
 #define kOrganisation_InvalidLevelID    -1
 #define kOrganisation_MaxEquipments     16
+#define kOrganisation_MaxVehicles       8
 
 enum (<<= 1) {
     kOrganisationLevelFlag_Invite = 1,
@@ -83,19 +84,25 @@ enum sOrganisation {
     /// ArmamentLocation for non-criminal organisations.
     Float:sOrganisation_TableLocation[4],
 
-    /* ---- Criminal Organisation Fields ---- */
+    /* ---- Non-Criminal Organisation Fields ---- */
 
+    sOrganisation_VehicleModels[kOrganisation_MaxVehicles],
+    sOrganisation_VehicleModelsCount,
     sOrganisation_EquipmentPickup,
     sOrganisation_VehicleMenuPickup,
     sOrganisation_TimeClockPickup,
     sOrganisation_UniformPickup,
+    sOrganisation_EquipmentLabel,
+    sOrganisation_VehicleMenuLabel,
+    sOrganisation_TimeClockLabel,
+    sOrganisation_UniformLabel,
 
     Float:sOrganisation_VehicleMenuLoc[3],
     Float:sOrganisation_VehicleSpawnLoc[4],
     Float:sOrganisation_TimeClockLoc[3],
     Float:sOrganisation_UniformLoc[3],
 
-    /* ---- Non-Criminal Organisation Fields ---- */
+    /* ---- Criminal Organisation Fields ---- */
 
     sOrganisation_TableObjs[37],
     sOrganisation_TableLabel
@@ -113,3 +120,5 @@ new Pool:gOrganisationsPool<kOrganisation_MaxCount>;
 
 new gCriminalOrgsListDialogBody[512];
 new gNonCriminalOrgsListDialogBody[512];
+
+new gPOrgGarageVehID[MAX_PLAYERS];

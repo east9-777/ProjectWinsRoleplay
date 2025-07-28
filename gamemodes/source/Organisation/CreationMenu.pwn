@@ -18,6 +18,7 @@ static bool:gIsVehMenuLocationSelected;
 static bool:gIsVehSpawnLocationSelected;
 static bool:gIsTimeClockLocationSelected;
 static bool:gIsColourSelected;
+static bool:gIsVehicleModelsDefined;
 static Float:gChestLocation[4];
 static gPlayerID = INVALID_PLAYER_ID;
 
@@ -47,6 +48,7 @@ static ResetPrototype() {
     gIsVehSpawnLocationSelected = false;
     gIsTimeClockLocationSelected = false;
     gIsColourSelected = false;
+    gIsVehicleModelsDefined = false;
 }
 
 CMD:criarorg(playerid) {
@@ -90,7 +92,7 @@ static bool:CheckPrototype() {
             return false;
     }
     else {
-        if (!gIsUniformLocationSelected || !gIsVehMenuLocationSelected || !gIsVehSpawnLocationSelected || !gIsTimeClockLocationSelected)
+        if (!gIsUniformLocationSelected || !gIsVehMenuLocationSelected || !gIsVehSpawnLocationSelected || !gIsTimeClockLocationSelected || !gIsVehicleModelsDefined)
             return false;
     }
 
@@ -241,6 +243,40 @@ DIALOG:OrgCreationMenu_DefineColour(playerid, response, listitem, inputtext[]) {
     return Menu_ShowMainMenu(playerid);
 }
 
+DIALOG:OrgCreationMenu_DefineVehModels(playerid, response, listitem, inputtext[]) {
+    if (!response)
+        return Menu_ShowMainMenu(playerid);
+
+    new models[kOrganisation_MaxVehicles];
+
+    if (sscanf(inputtext, "A<i>(-1)[" #kOrganisation_MaxVehicles "]", models)) {
+        Notification_Show(playerid, eNotificationKind_Error, "ENTRADA INVALIDA");
+        return Menu_ShowMainMenu(playerid);
+    }
+
+    new count;
+
+    while (count < kOrganisation_MaxVehicles && models[count] != -1) {
+        if (models[count] < 400 || models[count] > 605) {
+            Notification_Show(playerid, eNotificationKind_Error, "MODELO %d INVALIDO", models[count]);
+            return Menu_ShowMainMenu(playerid);
+        }
+
+        ++count;
+    }
+
+    if (count < 1) {
+        Notification_Show(playerid, eNotificationKind_Error, "ENTRADA INVALIDA");
+        return Menu_ShowMainMenu(playerid);
+    }
+
+    gPrototype[sOrganisation_VehicleModels] = models;
+    gPrototype[sOrganisation_VehicleModelsCount] = count;
+    gIsVehicleModelsDefined = true;
+
+    return Menu_ShowMainMenu(playerid);
+}
+
 DIALOG:OrgCreationMenu_Option(playerid, response, listitem, inputtext[]) {
     if (!response)
         return 1;
@@ -308,32 +344,35 @@ DIALOG:OrgCreationMenu_Option(playerid, response, listitem, inputtext[]) {
     }
     else {
         switch (listitem) {
-            case 10: {
+            case 10:
+                DialogShow(playerid, OrgCreationMenu_DefineVehModels, DIALOG_STYLE_INPUT, 0, COLOUR_WINS_CODE "WINS Roleplay {FFFFFF}- Criar Organização", "Escreva os modelos dos veículos separados por espaços. Exemplo:\n596 497 523", "Confirmar", "Fechar");
+
+            case 11: {
                 gIsTableLocationSelected = true;
                 GetPlayerPos(playerid, gPrototype[sOrganisation_EquipmentLocation][0], gPrototype[sOrganisation_EquipmentLocation][1], gPrototype[sOrganisation_EquipmentLocation][2]);
                 GetPlayerFacingAngle(playerid, gPrototype[sOrganisation_EquipmentLocation][3]);
                 Menu_ShowMainMenu(playerid);
             }
 
-            case 11: {
+            case 12: {
                 gIsTimeClockLocationSelected = true;
                 GetPlayerPos(playerid, gPrototype[sOrganisation_TimeClockLoc][0], gPrototype[sOrganisation_TimeClockLoc][1], gPrototype[sOrganisation_TimeClockLoc][2]);
                 Menu_ShowMainMenu(playerid);
             }
 
-            case 12: {
+            case 13: {
                 gIsUniformLocationSelected = true;
                 GetPlayerPos(playerid, gPrototype[sOrganisation_UniformLoc][0], gPrototype[sOrganisation_UniformLoc][1], gPrototype[sOrganisation_UniformLoc][2]);
                 Menu_ShowMainMenu(playerid);
             }
 
-            case 13: {
+            case 14: {
                 gIsVehMenuLocationSelected = true;
                 GetPlayerPos(playerid, gPrototype[sOrganisation_VehicleMenuLoc][0], gPrototype[sOrganisation_VehicleMenuLoc][1], gPrototype[sOrganisation_VehicleMenuLoc][2]);
                 Menu_ShowMainMenu(playerid);
             }
 
-            case 14: {
+            case 15: {
                 gIsVehSpawnLocationSelected = true;
                 GetPlayerPos(playerid, gPrototype[sOrganisation_VehicleSpawnLoc][0], gPrototype[sOrganisation_VehicleSpawnLoc][1], gPrototype[sOrganisation_VehicleSpawnLoc][2]);
                 GetPlayerFacingAngle(playerid, gPrototype[sOrganisation_VehicleSpawnLoc][3]);
@@ -437,11 +476,13 @@ static Menu_ShowMainMenu(playerid) {
     else {
         strcatf(
             gHugeBuffer, kHugeBufferLength,
+            "\n@\t{0086FF}Veiculos\t{B1B1B1}%s\n" \
             "\n@\t{0086FF}Equipar armamento\t{B1B1B1}%s\n" \
             "\n@\t{0086FF}Bater cartão\t{B1B1B1}%s\n"      \
             "\n@\t{0086FF}Equipar farda\t{B1B1B1}%s\n"     \
             "\n@\t{0086FF}Menu de veículos\t{B1B1B1}%s\n"  \
             "\n@\t{0086FF}Spawn de veículos\t{B1B1B1}%s",
+            !gIsVehicleModelsDefined ? "Clique para definir" : "Definido",
             !gIsTableLocationSelected ? "Clique para definir" : "Definido",
             !gIsTimeClockLocationSelected ? "Clique para definir" : "Definido",
             !gIsUniformLocationSelected ? "Clique para definir" : "Definido",
@@ -449,7 +490,7 @@ static Menu_ShowMainMenu(playerid) {
             !gIsVehSpawnLocationSelected ? "Clique para definir" : "Definido"
         );
 
-        elementCount += 5;
+        elementCount += 6;
     }
 
     DialogShow(playerid, OrgCreationMenu_Option, DIALOG_STYLE_TABLIST, elementCount, COLOUR_WINS_CODE "WINS Roleplay {FFFFFF}- Criar Organização", gHugeBuffer, "Selecionar", "Fechar");

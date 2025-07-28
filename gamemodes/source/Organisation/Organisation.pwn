@@ -12,6 +12,7 @@
 #include "source/Organisation/Craft.pwn"
 #include "source/Organisation/EquipmentMenu.pwn"
 #include "source/Organisation/EquipmentStore.pwn"
+#include "source/Organisation/Garage.pwn"
 #include "source/Organisation/MoneySafe.pwn"
 #include "source/Organisation/Table.pwn"
 #include "source/Organisation/Manager.pwn"

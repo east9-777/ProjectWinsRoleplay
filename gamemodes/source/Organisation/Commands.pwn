@@ -206,6 +206,11 @@ CMD:demitir(playerid, params[]) {
 
     Organisation_RemoveMemberDBID(gPlayers[playerid][sPlayer_OrgID], gPlayers[targetid][sPlayer_CharDBID]);
 
+    if (gPOrgGarageVehID[targetid] != INVALID_VEHICLE_ID) {
+        Vehicle_Destroy(gPOrgGarageVehID[targetid]);
+        gPOrgGarageVehID[targetid] = INVALID_VEHICLE_ID;
+    }
+
     SendClientMessage(playerid, COLOUR_SUCCESS, "[OKAY]{FFFFFF} Jogador demitido.");
     SendClientMessage(targetid, COLOUR_SUCCESS, "[OKAY]{FFFFFF} Você foi demitido da organização.");
 
@@ -217,6 +222,12 @@ CMD:pedircontas(playerid, params[]) {
         return 1;
 
     Organisation_RemoveMemberDBID(gPlayers[playerid][sPlayer_OrgID], gPlayers[playerid][sPlayer_CharDBID]);
+
+    if (gPOrgGarageVehID[playerid] != INVALID_VEHICLE_ID) {
+        Vehicle_Destroy(gPOrgGarageVehID[playerid]);
+        gPOrgGarageVehID[playerid] = INVALID_VEHICLE_ID;
+    }
+
     return SendClientMessage(playerid, COLOUR_SUCCESS, "[OKAY]{FFFFFF} Agora você não faz mais parte da organização.");
 }
 

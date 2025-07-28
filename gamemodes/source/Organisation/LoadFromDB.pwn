@@ -82,6 +82,17 @@ PUBLIC:Organisation_OnLoaded(orgID) {
     else
         strcopy(gOrganisations[orgID][sOrganisation_OwnerName], "Ninguem");
 
+    static vehicleModelsStr[128];
+    cache_get_value(0, "VehModels", vehicleModelsStr);
+
+    gOrganisations[orgID][sOrganisation_VehicleModelsCount] = DeserializeArrayFromString(
+        gOrganisations[orgID][sOrganisation_VehicleModels],
+        vehicleModelsStr,
+        kOrganisation_MaxVehicles
+    );
+
+    assert gOrganisations[orgID][sOrganisation_VehicleModelsCount] >= 0;
+
     for (new i; i < kOrganisation_MaxMembers; ++i)
         gOrganisations[orgID][sOrganisation_OnlineMembers][i] = INVALID_PLAYER_ID;
 

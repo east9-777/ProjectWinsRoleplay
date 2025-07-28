@@ -31,13 +31,7 @@
 //! }
 //! ```
 
-// #define UNSAFE_SERDEARRSTR
-
-stock SerializeArrayIntoString(const array[], string[], arraySize, stringMaxLength) {
-    #if defined UNSAFE_SERDEARRSTR
-        #pragma unused stringMaxLength
-    #endif
-
+stock SerializeArrayIntoString(const array[], string[], arraySize) {
     static const TABLE[64] = {
         '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
         'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
@@ -45,22 +39,12 @@ stock SerializeArrayIntoString(const array[], string[], arraySize, stringMaxLeng
         '#', '@'
     };
 
-    #if !defined UNSAFE_SERDEARRSTR
-    if (stringMaxLength < 6)
-        return -1;
-    #endif
-
     new stringLength = 6;
 
     for (new i = arraySize - 1; i > -1; --i) {
         new value = array[i];
 
         if (value < 0) {
-            #if !defined UNSAFE_SERDEARRSTR
-            if (stringLength >= stringMaxLength)
-                return -1;
-            #endif
-
             string[stringLength++] = '-';
 
             if (value == -2147483648)
@@ -69,21 +53,10 @@ stock SerializeArrayIntoString(const array[], string[], arraySize, stringMaxLeng
                 value = -value;
         }
 
-        #if !defined UNSAFE_SERDEARRSTR
-        if (stringLength >= stringMaxLength)
-            return -1;
-        #endif
-
         string[stringLength++] = ' ';
 
-        for (; value != 0; value >>= 6) {
-            #if !defined UNSAFE_SERDEARRSTR
-            if (stringLength >= stringMaxLength)
-                return -1;
-            #endif
-
+        for (; value != 0; value >>= 6)
             string[stringLength++] += TABLE[value & 63];
-        }
     }
 
     {
@@ -102,10 +75,6 @@ stock SerializeArrayIntoString(const array[], string[], arraySize, stringMaxLeng
 }
 
 stock DeserializeArrayFromString(array[], const string[], arrayCapacity) {
-    #if defined UNSAFE_SERDEARRSTR
-        #pragma unused arrayCapacity
-    #endif
-
     static const TABLE[128] = {
         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
         62,
@@ -119,6 +88,9 @@ stock DeserializeArrayFromString(array[], const string[], arrayCapacity) {
         -1, -1, -1, -1
     };
 
+    if (string[0] == EOS)
+        return 0;
+
     new stringLength;
 
     for (new i = 5; i > -1; --i) {
@@ -130,10 +102,8 @@ stock DeserializeArrayFromString(array[], const string[], arrayCapacity) {
     new arraySize;
 
     for (;;) {
-        #if !defined UNSAFE_SERDEARRSTR
         if (arraySize >= arrayCapacity)
             break;
-        #endif
 
         new value;
 

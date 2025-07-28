@@ -80,7 +80,9 @@ hook OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys) {
 }
 
 hook OnVehicleDeath(vehicleid, killerid) {
-    Vehicle_Destroy(vehicleid);
+    // TODO:
+    // Vehicle_Destroy(vehicleid);
+
     return 1;
 }
 

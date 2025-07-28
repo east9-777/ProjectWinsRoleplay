@@ -46,19 +46,20 @@ static gPSelectedRow[MAX_PLAYERS];
 static gPSelectedIndexCart[MAX_PLAYERS];
 static gPSelectedProductID[MAX_PLAYERS];
 
-CMD:ce(playerid, params[]) {
-    new orgID;
+// TODO:
+// CMD:ce(playerid, params[]) {
+//     new orgID;
 
-    if (sscanf(params, "i", orgID))
-        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use /ce [ID da Organização]");
+//     if (sscanf(params, "i", orgID))
+//         return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Use /ce [ID da Organização]");
 
-    if (orgID < 0 || orgID >= kOrganisation_MaxCount || !gOrganisations[orgID][sOrganisation_IsActive])
-        return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} ID da organização invalido");
+//     if (orgID < 0 || orgID >= kOrganisation_MaxCount || !gOrganisations[orgID][sOrganisation_IsActive])
+//         return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} ID da organização invalido");
 
-    EquipmentStore_Open(playerid, orgID);
+//     EquipmentStore_Open(playerid, orgID);
 
-    return 1;
-}
+//     return 1;
+// }
 
 hook OnPlayerCharLoaded(playerid) {
     gPBaseTDs[playerid][0] = INVALID_PLAYER_TEXT_DRAW;

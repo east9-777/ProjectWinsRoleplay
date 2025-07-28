@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS `Orgs` (
     `Kind` INTEGER NOT NULL,
     `Tasks` INTEGER NOT NULL,
     `ChestID` INTEGER NOT NULL,
+    `VehModels` VARCHAR(128) DEFAULT "",
 
     -- Menu location.
     `MenuX` FLOAT NOT NULL,

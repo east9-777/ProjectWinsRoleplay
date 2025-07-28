@@ -28,7 +28,7 @@ static const kEntryExits[][sEntryExit] = {
     },
     {
         "Prefeitura",
-        0, 0, { 1481.0471, -1772.3131, 18.7958, 0.0 },
+        0, 0, { 1481.0471, -1772.3131, 18.7958, 180.0 },
         1, 0, { 1472.7590, -1799.1744, 882.8870, 90.0 }
     },
     {
@@ -107,6 +107,17 @@ static OnPlayerApproachExit(playerid, vehicleid, id) {
     return 1;
 }
 
+static Float:Angle_Add(Float:angle, Float:val) {
+    angle += val;
+
+    if (angle > 360.0)
+        angle -= 360.0;
+    else if (angle < 0.0)
+        angle += 360.0;
+
+    return angle;
+}
+
 hook OnGameModeInit() {
     for (new i; i < sizeof kEntryExits; ++i) {
         new entryLabel = CreateDynamic3DTextLabel(
@@ -127,6 +138,30 @@ hook OnGameModeInit() {
             kEntryExits[i][sEntryExit_ExitLocation][1],
             kEntryExits[i][sEntryExit_ExitLocation][2],
             10.0,
+            .worldid = kEntryExits[i][sEntryExit_ExitWorld],
+            .interiorid = kEntryExits[i][sEntryExit_ExitInterior]
+        );
+
+        CreateDynamicObject(
+            1318,
+            kEntryExits[i][sEntryExit_EntryLocation][0],
+            kEntryExits[i][sEntryExit_EntryLocation][1],
+            kEntryExits[i][sEntryExit_EntryLocation][2],
+            0.0,
+            0.0,
+            Angle_Add(kEntryExits[i][sEntryExit_EntryLocation][3], -90.0),
+            .worldid = kEntryExits[i][sEntryExit_EntryWorld],
+            .interiorid = kEntryExits[i][sEntryExit_EntryInterior]
+        );
+
+        CreateDynamicObject(
+            1318,
+            kEntryExits[i][sEntryExit_ExitLocation][0],
+            kEntryExits[i][sEntryExit_ExitLocation][1],
+            kEntryExits[i][sEntryExit_ExitLocation][2],
+            0.0,
+            0.0,
+            Angle_Add(kEntryExits[i][sEntryExit_ExitLocation][3], -90.0),
             .worldid = kEntryExits[i][sEntryExit_ExitWorld],
             .interiorid = kEntryExits[i][sEntryExit_ExitInterior]
         );
