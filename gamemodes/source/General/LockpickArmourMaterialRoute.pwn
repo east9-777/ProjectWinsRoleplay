@@ -199,7 +199,10 @@ static OnPlayerApproachDealer(playerid) {
     else
         Interactable_AddToMenu(playerid, true, "Selecionar rota", __addressof(OnPlayerRequestRoute), 0);
 }
-
+CMD:irrota(playerid) {
+    SetPlayerPos(playerid, -2543.0, 220.6, 11.0);
+    return 1;
+}
 hook OnGameModeInit(playerid) {
     gActor = CreateDynamicActor(206, -2543.0, 220.6, 11.0, 242.0);
     ApplyDynamicActorAnimation(gActor, "SHOP", "Smoke_RYD", 4.1, false, false, false, true, 0);

@@ -1,12 +1,3 @@
-/*---------------------------------------------------------------------------------------------
- *  Code Copyright © Fabricio Nascimento <fabriciozack344@gmail.com>.
- *  Map Copyright © Amós Henrique <amosarruda363@gmail.com>.
- *  All rights reserved.
- *
- *  Unauthorized copying of this file, via any medium, is strictly prohibited.
- *  Proprietary and confidential. Any use of this file requires permission from the authors.
- *--------------------------------------------------------------------------------------------*/
-
 #include <YSI\YSI_Coding\y_hooks>
 
 hook OnPlayerLogin(playerid) {
@@ -732,14 +723,3 @@ hook OnGameModeInit(){
 
     return 1;
 }
-
-
-
-
-
-
-
-
-
-
-

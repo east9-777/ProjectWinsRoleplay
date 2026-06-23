@@ -1,0 +1,17 @@
+cd C:\xampp\mysql\bin
+.\mysql.exe -u root -p
+
+
+aperte ENTER
+
+
+CREATE DATABASE IF NOT EXISTS wins;
+
+
+CREATE USER 'Administrator@'localhost' IDENTIFIED BY 'Senha123';
+
+
+GRANT ALL PRIVILEGES ON wins.* TO 'Administrator'@'localhost';
+
+
+FLUSH PRIVILEGES;

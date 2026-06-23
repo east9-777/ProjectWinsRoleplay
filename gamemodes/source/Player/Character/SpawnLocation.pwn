@@ -1,12 +1,3 @@
-/*---------------------------------------------------------------------------------------------
- *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
- *  TextDraw Copyright © Amós Henrique <amosarruda363@gmail.com>.
- *  All rights reserved.
- *
- *  Unauthorized copying of this file, via any medium, is strictly prohibited.
- *  Proprietary and confidential. Any use of this file requires permission from the authors.
- *--------------------------------------------------------------------------------------------*/
-
 #include <YSI\YSI_Coding\y_hooks>
 
 static PlayerText:gPTDs[MAX_PLAYERS][10];
@@ -14,6 +5,7 @@ static PlayerText:gPSlotsTDs[MAX_PLAYERS][4][4];
 static gPSlotSelected[MAX_PLAYERS];
 static gPSlotLocationID[MAX_PLAYERS];
 
+//ajeitar isso depois Jack
 static
     Float:gPLastPosX[MAX_PLAYERS],
     Float:gPLastPosY[MAX_PLAYERS],
@@ -23,7 +15,7 @@ static
     gPLastWorld[MAX_PLAYERS]
 ;
 
-hook OnPlayerLogin(playerid) {
+hook OnPlayerConnect(playerid) {
     gPTDs[playerid][0] = INVALID_PLAYER_TEXT_DRAW;
 
     for (new i; i < sizeof gPSlotsTDs[]; ++i)
@@ -46,8 +38,9 @@ static SetupSlotsForPlayer(playerid) {
 
     CreateSlot(playerid, slotID++, 0, "Ultima_Localizacao", "HUD:radar_saveGame");
     CreateSlot(playerid, slotID++, 1, "Los_Santos", "HUD:radar_WOOZIE");
-
-    if (gPlayers[playerid][sPlayer_HouseID] != kHouse_InvalidID)
+	
+	//Modificar depois Jack
+    /*if (gPlayers[playerid][sPlayer_HouseID] != kHouse_InvalidID)
         CreateSlot(playerid, slotID++, 2, "Casa", "HUD:radar_propertyR");
 
     new orgID = gPlayers[playerid][sPlayer_OrgID];
@@ -57,7 +50,7 @@ static SetupSlotsForPlayer(playerid) {
             CreateSlot(playerid, slotID++, 3, "Organizacao", "HUD:radar_LocoSyndicate");
         else
             CreateSlot(playerid, slotID++, 3, "Corporacao", "HUD:radar_police");
-    }
+    }*/
 }
 
 SpawnLocation_Show(playerid, Float:x, Float:y, Float:z, Float:rotZ, interior, world) {
@@ -269,8 +262,9 @@ PUBLIC:SpawnLocationSelect(playerid, slotID, locationID) {
 
         case 1:
             SetWaypointPos(playerid, 1735.1791, -1269.8937);
-
-        case 2: {
+			
+			//Modificar depois Jack
+        /*case 2: {
             new houseID = gPlayers[playerid][sPlayer_HouseID];
 
             SetWaypointPos(
@@ -288,7 +282,7 @@ PUBLIC:SpawnLocationSelect(playerid, slotID, locationID) {
                 gOrganisations[orgID][sOrganisation_SpawnLocation][0],
                 gOrganisations[orgID][sOrganisation_SpawnLocation][1]
             );
-        }
+        }*/
 
         default:
             assert 0; // unreachable
@@ -301,43 +295,38 @@ PUBLIC:SpawnLocationSelect(playerid, slotID, locationID) {
         PlayerTextDrawColour(playerid, gPSlotsTDs[playerid][prevSlotID][3], 842150655);
         PlayerTextDrawShow(playerid, gPSlotsTDs[playerid][prevSlotID][3]);
     }
-
-    PlayerTextDrawColour(playerid, gPSlotsTDs[playerid][slotID][3], COLOUR_WINS);
+	
+	//Modificar isso depois Jack
+    PlayerTextDrawColour(playerid, gPSlotsTDs[playerid][slotID][3], 0x0E73FEFF);
     PlayerTextDrawShow(playerid, gPSlotsTDs[playerid][slotID][3]);
 
     gPSlotLocationID[playerid] = locationID;
 }
 
 PUBLIC:SpawnLocation_Confirm(playerid) {
+	//Modificar aqui depois Jack
     TogglePlayerSpectating(playerid, false);
-    SetPlayerScore(playerid, gPlayers[playerid][sPlayer_DBID]);
-    SetPlayerName(playerid, gPlayers[playerid][sPlayer_CharName]);
-    SetSpawnInfo(playerid, NO_TEAM, gPlayers[playerid][sPlayer_Skin], 0.0, 0.0, 0.0, 0.0);
+    SetSpawnInfo(playerid, NO_TEAM, 26, 0.0, 0.0, 0.0, 0.0, 0, 0, 0, 0, 0, 0);
     SpawnPlayer(playerid);
-    SetPlayerSkin(playerid, gPlayers[playerid][sPlayer_Skin]);
+    //SetPlayerSkin(playerid, gPlayers[playerid][sPlayer_Skin]);
     SetCameraBehindPlayer(playerid);
 
     switch (gPSlotLocationID[playerid]) {
         case 0: {
             SetPlayerPos(playerid, gPLastPosX[playerid], gPLastPosY[playerid], gPLastPosZ[playerid]);
-            SetPlayerFacingAngle(playerid, gPLastRotZ[playerid]);
             SetPlayerInterior(playerid, gPLastInt[playerid]);
             SetPlayerVirtualWorld(playerid, gPLastWorld[playerid]);
 
-            Streamer_UpdateEx(
-                playerid,
-                gPLastPosX[playerid], gPLastPosY[playerid], gPLastPosZ[playerid],
-                gPLastWorld[playerid], gPLastInt[playerid]
-            );
+            Streamer_UpdateEx(playerid, gPLastPosX[playerid], gPLastPosY[playerid], gPLastPosZ[playerid]);
         }
 
         case 1: {
             SetPlayerPos(playerid, 1735.1791, -1269.8937, 13.5451);
-            SetPlayerFacingAngle(playerid, 151.6678);
             SetPlayerInterior(playerid, 0);
             SetPlayerVirtualWorld(playerid, 0);
         }
-
+		//Modificar depois Jack
+		/*
         case 2: {
             PutPlayerInHouse(playerid, gPlayers[playerid][sPlayer_HouseID]);
         }
@@ -359,14 +348,15 @@ PUBLIC:SpawnLocation_Confirm(playerid) {
 
             SetPlayerInterior(playerid, 0);
             SetPlayerVirtualWorld(playerid, 0);
-        }
+        }*/
 
         default:
             assert 0; // unreachable
     }
-
+	
+	PlayerData[playerid][pLogado] = true;
+    SendClientMessage(playerid, 0x00FF00FF, "[SUCESSO] Carregado!");
+    
     DestroyAllTDsAndCancelSelect(playerid);
-    CallLocalFunction("OnPlayerCharLoaded", "i", playerid);
-
     return 1;
 }

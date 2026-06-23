@@ -1,12 +1,3 @@
-/*---------------------------------------------------------------------------------------------
- *  Code Copyright © Maicol Castro <maicolcastro.abc@gmail.com>.
- *  TextDraw Copyright © Amós Henrique <amosarruda363@gmail.com>.
- *  All rights reserved.
- *
- *  Unauthorized copying of this file, via any medium, is strictly prohibited.
- *  Proprietary and confidential. Any use of this file requires permission from the authors.
- *--------------------------------------------------------------------------------------------*/
-
 static gPProgress[MAX_PLAYERS];
 static gPTimer[MAX_PLAYERS];
 static gPFileIndex[MAX_PLAYERS];

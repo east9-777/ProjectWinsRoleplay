@@ -7,3 +7,4 @@
  *--------------------------------------------------------------------------------------------*/
 
 #include "source/Job/Delivery.pwn"
+#include "source/Job/JobConst.pwn"

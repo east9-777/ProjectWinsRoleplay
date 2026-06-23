@@ -438,7 +438,10 @@ static Interaction_OpenMenu(playerid) {
 static OnPlayerApproachMenu(playerid) {
     Interactable_AddToMenu(playerid, true, "Abrir menu", __addressof(Interaction_OpenMenu), 0);
 }
-
+CMD:irjob(playerid) {
+    SetPlayerPos(playerid, 1869.0208, -1862.6899, 966.4348);
+    return 1;
+}
 hook OnGameModeInit() {
     new menuLabel = CreateDynamic3DTextLabel(
         "Pressione {909090}[Y]{FFFFFF} para interagir",

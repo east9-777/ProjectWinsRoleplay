@@ -111,46 +111,30 @@ static LoadPointsFromDB() {
         gGaragePoints[i][sGaragePoint_IsActive] = false;
 }
 
-// TODO:
-// CMD:criargaragem(playerid) {
-//     // ----------------------------------------------------------------
-//     // dt_push_pos    -    Position.
-//     // dt_push_pos    -    Vehicle spawn position.
-//     // dt_push_zrot   -    Vehicle spawn facing angle.
-//     // ----------------------------------------------------------------
 
-//     if (!Admin_CheckAuth(playerid, kAdminLevel_CEO))
-//         return 1;
+ CMD:criargaragem(playerid) {
 
-//     if (!IsPlayerUsingDevTools(playerid) || Stack_GetLength(g_devToolsStack) < 7)
-//         return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} Uso invalido");
+    new Float:Pos[3];
+    GetPlayerPos(playerid, Pos[0], Pos[1], Pos[2]);
 
-//     new Float:srz = Stack_PopFloat(g_devToolsStack);
-//     new Float:sz = Stack_PopFloat(g_devToolsStack);
-//     new Float:sy = Stack_PopFloat(g_devToolsStack);
-//     new Float:sx = Stack_PopFloat(g_devToolsStack);
-//     new Float:z = Stack_PopFloat(g_devToolsStack);
-//     new Float:y = Stack_PopFloat(g_devToolsStack);
-//     new Float:x = Stack_PopFloat(g_devToolsStack);
+    new garageid = -1;
 
-//     new garageid = -1;
+    for (new i; i < kGarage_MaxPoints; ++i) {
+        if (gGaragePoints[i][sGaragePoint_IsActive])
+            continue;
 
-//     for (new i; i < kGarage_MaxPoints; ++i) {
-//         if (gGaragePoints[i][sGaragePoint_IsActive])
-//             continue;
+        garageid = i;
+        break;
+    }
 
-//         garageid = i;
-//         break;
-//     }
+    if (garageid == -1)
+    return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} O servidor atingiu seu limite de garagens.");
 
-//     if (garageid == -1)
-//         return SendClientMessage(playerid, COLOUR_ERROR, "[ERRO]{FFFFFF} O servidor atingiu seu limite de garagens.");
+    InitPoint(garageid, Pos[0], Pos[1], Pos[2], Pos[0], Pos[1], Pos[2], 0.0);
+    SavePointIntoDB(garageid);
 
-//     InitPoint(garageid, x, y, z, sx, sy, sz, srz);
-//     SavePointIntoDB(garageid);
-
-//     return 1;
-// }
+    return 1;
+}
 
 // CMD:delgaragem(playerid, params[]) {
 //     // ----------------------------------------------------------------

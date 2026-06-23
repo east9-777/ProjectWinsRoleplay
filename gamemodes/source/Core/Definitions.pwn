@@ -8,6 +8,7 @@
 
 new MySQL:gDBHandle;
 new gQuery[2048];
-
+/*
 #define gHugeBuffer            YSI_UNSAFE_HUGE_STRING
 #define kHugeBufferLength      YSI_UNSAFE_HUGE_LENGTH
+*/

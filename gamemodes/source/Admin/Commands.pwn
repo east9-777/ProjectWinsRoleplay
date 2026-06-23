@@ -15,6 +15,69 @@ CMD:wins(playerid) {
 }
 #endif
 
+CMD:pegarposjk(playerid, params[]) {
+    if (!Admin_CheckAuth(playerid, kAdminLevel_Moderator))
+        return 1;
+		
+    new Float:XPosSlvJack, Float:YPosSlvJack, Float:ZPosSlvJack, Float:APosSlvJack;
+    new InteriorSlvJack, WorldSlvJack;
+    new stringMsgSlvJack[144];
+
+    // Obtendo as informações do jogador
+    GetPlayerPos(playerid, XPosSlvJack, YPosSlvJack, ZPosSlvJack);
+    GetPlayerFacingAngle(playerid, APosSlvJack);
+    
+    InteriorSlvJack = GetPlayerInterior(playerid);
+    WorldSlvJack = GetPlayerVirtualWorld(playerid);
+
+    // Formatando a mensagem para o chat (fácil de copiar do log)
+    format(stringMsgSlvJack, sizeof(stringMsgSlvJack), "{836FFF}[POS]: {FFFFFF}%f, %f, %f, %f (Int: %d | VW: %d)", 
+        XPosSlvJack, YPosSlvJack, ZPosSlvJack, APosSlvJack, InteriorSlvJack, WorldSlvJack);
+    
+    SendClientMessage(playerid, -1, stringMsgSlvJack);
+
+    // Imprime no console (Server Log) para facilitar o copiar/colar no script
+    printf("POSIÇÃO SALVA: %f, %f, %f, %f // Int: %d, VW: %d", 
+        XPosSlvJack, YPosSlvJack, ZPosSlvJack, APosSlvJack, InteriorSlvJack, WorldSlvJack);
+    
+    return 1;
+}
+
+CMD:irlocteste(playerid, params[])
+{
+    if (!Admin_CheckAuth(playerid, kAdminLevel_Moderator))
+        return 1;
+		
+    new Float:tpX, Float:tpY, Float:tpZ, intIDk9;
+
+    // Ajustado o sscanf para usar os novos nomes
+    if (sscanf(params, "fffi", tpX, tpY, tpZ, intIDk9))
+    {
+        return SendClientMessage(playerid, -1, "USE: /irloca [X] [Y] [Z] [Interior]");
+    }
+
+    if (IsPlayerInAnyVehicle(playerid))
+    {
+        new vehid = GetPlayerVehicleID(playerid);
+        SetVehiclePos(vehid, tpX, tpY, tpZ);
+        LinkVehicleToInterior(vehid, intIDk9);
+        SetPlayerInterior(playerid, intIDk9);
+        
+        //Se o carro sumir de vista, adicione SetVehicleVirtualWorld aqui também
+    }
+    else
+    {
+        SetPlayerPos(playerid, tpX, tpY, tpZ);
+        SetPlayerInterior(playerid, intIDk9);
+    }
+
+    new msg[128];
+    format(msg, sizeof(msg), "Teleportado para: %.2f, %.2f, %.2f (Interior: %d)", tpX, tpY, tpZ, intIDk9);
+    SendClientMessage(playerid, 0x00FF00FF, msg);
+    
+    return 1;
+}
+
 CMD:ca(playerid, const params[]) {
     if (!Admin_CheckAuth(playerid, kAdminLevel_Moderator))
         return 1;

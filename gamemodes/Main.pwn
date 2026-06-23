@@ -39,12 +39,22 @@
 #define WINS_VERSION_MINOR 1
 #define WINS_VERSION_PATCH 0
 
+#if defined kHugeBufferLength
+    #undef kHugeBufferLength
+#endif
+#define COLOUR_PLAYBEST 0xFFFFFFFF
+#define COLOUR_PLAYBEST_CODE "FFFFFF"
+
+#define gHugeBuffer            YSI_UNSAFE_HUGE_STRING
+#define kHugeBufferLength      YSI_UNSAFE_HUGE_LENGTH
+
+/*
 #if !defined FINAL
     #warning =======================================================================================
     #warning | GM compilada EXCLUSIVAMENTE para testes, NUNCA deve ser utilizada para lancamentos. |
     #warning =======================================================================================
 #endif
-
+*/
 main() {}
 
 public OnGameModeInit() {

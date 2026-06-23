@@ -466,7 +466,7 @@ static Menu_ShowMainMenu(playerid) {
     if (OrganisationKind_IsCriminal(gPrototype[sOrganisation_Kind])) {
         strcatf(
             gHugeBuffer, kHugeBufferLength,
-            "\n@\t{0086FF}Local da mesa\t{B1B1B1}%s\n" \
+            "\n@\t{0086FF}Local da mesa\t{B1B1B1}%s" \
             "\n@\t{0086FF}Habilidades\t{B1B1B1}Clique para definir",
             !gIsTableLocationSelected ? "Clique para definir" : "Definido"
         );
@@ -476,11 +476,11 @@ static Menu_ShowMainMenu(playerid) {
     else {
         strcatf(
             gHugeBuffer, kHugeBufferLength,
-            "\n@\t{0086FF}Veiculos\t{B1B1B1}%s\n" \
-            "\n@\t{0086FF}Equipar armamento\t{B1B1B1}%s\n" \
-            "\n@\t{0086FF}Bater cartão\t{B1B1B1}%s\n"      \
-            "\n@\t{0086FF}Equipar farda\t{B1B1B1}%s\n"     \
-            "\n@\t{0086FF}Menu de veículos\t{B1B1B1}%s\n"  \
+            "\n@\t{0086FF}Veiculos\t{B1B1B1}%s" \
+            "\n@\t{0086FF}Equipar armamento\t{B1B1B1}%s" \
+            "\n@\t{0086FF}Bater cartão\t{B1B1B1}%s"      \
+            "\n@\t{0086FF}Equipar farda\t{B1B1B1}%s"     \
+            "\n@\t{0086FF}Menu de veículos\t{B1B1B1}%s"  \
             "\n@\t{0086FF}Spawn de veículos\t{B1B1B1}%s",
             !gIsVehicleModelsDefined ? "Clique para definir" : "Definido",
             !gIsTableLocationSelected ? "Clique para definir" : "Definido",

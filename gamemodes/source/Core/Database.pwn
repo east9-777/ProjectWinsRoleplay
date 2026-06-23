@@ -20,6 +20,12 @@ hook OnGameModeInit() {
         return ~1;
     }
 
+   /* gDBHandle = db_open("servidor.db");
+    if (!gDBHandle) {
+        print("Erro ao ciar/abrir o arquivo de banco de dados local.");
+    return 1;
+    }*/
+    
     print("Conexao com o banco de dados estabelecida com sucesso.");
     CallLocalFunction("OnDatabaseLoaded");
 

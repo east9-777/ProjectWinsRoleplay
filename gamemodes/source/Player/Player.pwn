@@ -20,3 +20,4 @@
 #include "source/Player/Tag.pwn"
 #include "source/Player/Accessory.pwn"
 #include "source/Player/Fly.pwn"
+#include "source/Player/Fotos.pwn"

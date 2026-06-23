@@ -57,7 +57,7 @@ static SaveCommonData(playerid) {
     new Float:x, Float:y, Float:z;
 
     GetPlayerHealth(playerid, health);
-    GetPlayerHealth(playerid, armour);
+    GetPlayerArmour(playerid, armour);
     GetPlayerPos(playerid, x, y, z);
     GetPlayerFacingAngle(playerid, rZ);
 
@@ -106,12 +106,12 @@ PUBLIC:Character_OnCharLoaded(playerid, charDBID) {
     new interior;
     new world;
 
-    new money;
+    new moneyj;
 
     cache_get_value_int(0, "ID", gPlayers[playerid][sPlayer_CharDBID]);
     cache_get_value(0, "Name", gPlayers[playerid][sPlayer_CharName]);
     cache_get_value_int(0, "Skin", gPlayers[playerid][sPlayer_Skin]);
-    cache_get_value_int(0, "Money", money);
+    cache_get_value_int(0, "Money", moneyj);
     cache_get_value_float(0, "Health", health);
     cache_get_value_float(0, "Armour", armour);
     cache_get_value_int(0, "Hunger", gPlayers[playerid][sPlayer_Hunger]);
@@ -136,9 +136,10 @@ PUBLIC:Character_OnCharLoaded(playerid, charDBID) {
 
     SetPlayerHealth(playerid, health);
     SetPlayerArmour(playerid, armour);
-
+    
+    ResetPlayerMoney(playerid);
     ResetPlayerMoneyVisual(playerid);
-    GivePlayerMoney(playerid, money);
+    GivePlayerMoney(playerid, moneyj);
 
     SpawnLocation_Show(playerid, x, y, z, rotZ, interior, world);
 

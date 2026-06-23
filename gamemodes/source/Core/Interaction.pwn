@@ -257,7 +257,7 @@ static FindNearestInteractables(
 hook OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys) {
     static s_pLastUseTimestamp[MAX_PLAYERS];
 
-    if (gPlayers[playerid][sPlayer_CharDBID] == kCharacter_InvalidDBID)
+    if (PlayerData[playerid][pLogado] == false)
         return 1;
 
     new playerState = GetPlayerState(playerid);
@@ -300,7 +300,7 @@ hook OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys) {
         vehicleid = GetClosestVehicle(playerid, 3.0);
 
         if (vehicleid != INVALID_VEHICLE_ID)
-            CallLocalFunction("OnPlayerApproachVehicle", "ii", playerid, vehicleid);
+           // CallLocalFunction("OnPlayerApproachVehicle", "ii", playerid, vehicleid); //em desenvolvimento jack
     }
 
     if (gPMenuInteractablesCount[playerid] == 0)
@@ -319,29 +319,9 @@ hook OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys) {
     return 1;
 }
 
-hook OnPlayerLogin(playerid) {
+hook OnPlayerConnect(playerid) {
     gPMenuThreshold[playerid] = 0;
     gPMenuInteractablesCount[playerid] = 0;
-
-    return 1;
-}
-
-hook OnPlayerCharUnloaded(playerid) {
-    if (IsTextDrawVisibleForPlayer(playerid, gMenuBackgroundTDs[0]))
-        HideMenu(playerid);
-
-    gPMenuThreshold[playerid] = 0;
-    gPMenuInteractablesCount[playerid] = 0;
-
-    return 1;
-}
-
-hook OnCancelDynamicTextDraw(playerid) {
-    if (gPlayers[playerid][sPlayer_CharDBID] == kCharacter_InvalidDBID)
-        return 1;
-
-    if (IsTextDrawVisibleForPlayer(playerid, gMenuBackgroundTDs[0]))
-        HideMenu(playerid);
 
     return 1;
 }

@@ -328,13 +328,13 @@ static ShowLevelFlagsList(playerid) {
     if (!OrganisationKind_IsCriminal(gOrganisations[orgID][sOrganisation_Kind])) {
         strcatf(
             gHugeBuffer, kHugeBufferLength,
-            "\n@\t{%s}Reparar cofres\t \n" \
+            "\n@\t{%s}Reparar cofres\t " \
             "\n@\t{%s}Comprar equipamento\t ",
             (flags & kOrganisationLevelFlag_RepairSafe) != 0 ? "00FF00" : "FF0000",
             (flags & kOrganisationLevelFlag_BuyEquipment) != 0 ? "00FF00" : "FF0000"
         );
 
-        elementCount += 1;
+        elementCount += 2;
     }
 
     DialogShow(playerid, OrgMenu_ChangeLevelFlags, DIALOG_STYLE_TABLIST, elementCount, COLOUR_WINS_CODE "WINS Roleplay {FFFFFF}- Menu", gHugeBuffer, "Alternar", "Voltar");

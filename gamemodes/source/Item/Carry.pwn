@@ -45,7 +45,7 @@ CarryItem_Remove(playerid) {
 }
 
 CarryItem_Use(playerid, amount) {
-    new slotID = gPInventorySlot[playerid];
+    new slotID = gPInventorySlot[playerid]; 
 
     if (gPInventoryItems[playerid][slotID] != gPCarryItem[playerid])
         return 0;

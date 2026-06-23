@@ -46,6 +46,7 @@ hook OnPlayerLogin(playerid) {
 }
 
 hook OnPlayerLoginDisconnect(playerid) {
+	PC_EmulateCommand(playerid, "/guardararma");
     if (gPDamageLabel[playerid] != INVALID_STREAMER_ID)
         DestroyDynamic3DTextLabel(gPDamageLabel[playerid]);
 

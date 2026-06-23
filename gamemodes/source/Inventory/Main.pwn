@@ -9,6 +9,7 @@
 
 #include <YSI\YSI_Coding\y_hooks>
 
+new bool:InvJackAb[MAX_PLAYERS];
 /* ------------------------------------------------------------------------------------------------ */
 
 static PlayerText:gPTDs[MAX_PLAYERS][131];
@@ -53,9 +54,13 @@ hook OnPlayerKeyStateChange(playerid, newkeys, oldkeys) {
     if (gPlayers[playerid][sPlayer_CharDBID] == kCharacter_InvalidDBID || gPCarryItem[playerid] != kItem_None)
         return 1;
 
-    if (PRESSED(KEY_NO))
-        Inventory_Open(playerid);
-
+    if (PRESSED(KEY_NO)) {
+		if(InvJackAb[playerid] == false) {
+      	  Inventory_Open(playerid);
+		} else { 
+			Inventory_Close(playerid, false);
+		}
+	}
     return 1;
 }
 
@@ -221,8 +226,8 @@ stock Inventory_SaveData(playerid) {
 }
 
 stock Inventory_IsOpen(playerid) {
-    // Ensure that the player is logged in, because `IsPlayerTextDrawVisible` can ONLY be used
-    // after the TextDraws are created in `OnPlayerLogin`.
+    // Certifique-se de que o jogador esteja conectado, pois `IsPlayerTextDrawVisible` SÓ pode ser usado. 
+    // após a criação dos TextDraws em `OnPlayerLogin`. 
     if (!gPlayers[playerid][sPlayer_IsLogged])
         return 0;
 
@@ -237,7 +242,7 @@ stock Inventory_Open(playerid) {
         format(gHugeBuffer, kHugeBufferLength, "* %s abriu o inventário.", gPlayers[playerid][sPlayer_CharName]);
         Chat_SendLocal(COLOUR_WINS, gHugeBuffer, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));
     }
-
+	InvJackAb[playerid] = true;
     PlayerHud_Hide(playerid);
 
     // Avoid possible player errors.
@@ -259,7 +264,9 @@ PUBLIC:Inventory_Close(playerid, bool:silence) {
         PlayerTextDrawHide(playerid, gPTDs[playerid][i]);
 
     PlayerHud_Show(playerid);
-
+	
+	InvJackAb[playerid] = false;
+	
     if (!silence) {
         new Float:x, Float:y, Float:z;
         GetPlayerPos(playerid, x, y, z);
@@ -1918,17 +1925,19 @@ static CreateTDs(playerid) {
     PlayerTextDrawBackgroundColour(playerid, gPTDs[playerid][112], 255);
     PlayerTextDrawFont(playerid, gPTDs[playerid][112], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPTDs[playerid][112], true);
-
-    gPTDs[playerid][113] = CreatePlayerTextDraw(playerid, 412.200, 100.300, "X");
-    PlayerTextDrawLetterSize(playerid, gPTDs[playerid][113], 0.180, 1.019);
+	
+	gPTDs[playerid][113] = CreatePlayerTextDraw(playerid, 402.898, 91.698, "LD_BEAT:chit");
+    PlayerTextDrawTextSize(playerid, gPTDs[playerid][113], 22.700, 27.200);
     PlayerTextDrawAlignment(playerid, gPTDs[playerid][113], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPTDs[playerid][113], -1);
+    PlayerTextDrawColour(playerid, gPTDs[playerid][113], -16761089);
     PlayerTextDrawSetShadow(playerid, gPTDs[playerid][113], 0);
     PlayerTextDrawSetOutline(playerid, gPTDs[playerid][113], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPTDs[playerid][113], 150);
-    PlayerTextDrawFont(playerid, gPTDs[playerid][113], TEXT_DRAW_FONT_1);
+    PlayerTextDrawBackgroundColour(playerid, gPTDs[playerid][113], 255);
+    PlayerTextDrawFont(playerid, gPTDs[playerid][113], TEXT_DRAW_FONT_SPRITE_DRAW);
     PlayerTextDrawSetProportional(playerid, gPTDs[playerid][113], true);
-
+    PlayerTextDrawSetSelectable(playerid, gPTDs[playerid][113], false);
+    //PlayerTextDrawSetClick(playerid, gPTDs[playerid][113], "Inventory_Close", "i", false);
+    
     gPTDs[playerid][114] = CreatePlayerTextDraw(playerid, 363.200, 100.699, "Fechar inventario");
     PlayerTextDrawLetterSize(playerid, gPTDs[playerid][114], 0.140, 0.970);
     PlayerTextDrawAlignment(playerid, gPTDs[playerid][114], TEXT_DRAW_ALIGN_LEFT);
@@ -1939,16 +1948,17 @@ static CreateTDs(playerid) {
     PlayerTextDrawFont(playerid, gPTDs[playerid][114], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPTDs[playerid][114], true);
 
-    gPTDs[playerid][115] = CreatePlayerTextDraw(playerid, 402.898, 91.698, "LD_BEAT:chit");
-    PlayerTextDrawTextSize(playerid, gPTDs[playerid][115], 22.700, 27.200);
+    gPTDs[playerid][115] = CreatePlayerTextDraw(playerid, 412.200, 100.300, "X");
+    PlayerTextDrawLetterSize(playerid, gPTDs[playerid][115], 0.180, 1.019);
+    PlayerTextDrawTextSize(playerid, gPTDs[playerid][115], 422.000, 10.000); 
     PlayerTextDrawAlignment(playerid, gPTDs[playerid][115], TEXT_DRAW_ALIGN_LEFT);
-    PlayerTextDrawColour(playerid, gPTDs[playerid][115], -16761089);
+    PlayerTextDrawColour(playerid, gPTDs[playerid][115], -1);
     PlayerTextDrawSetShadow(playerid, gPTDs[playerid][115], 0);
     PlayerTextDrawSetOutline(playerid, gPTDs[playerid][115], 0);
-    PlayerTextDrawBackgroundColour(playerid, gPTDs[playerid][115], 255);
-    PlayerTextDrawFont(playerid, gPTDs[playerid][115], TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawBackgroundColour(playerid, gPTDs[playerid][115], 150);
+    PlayerTextDrawFont(playerid, gPTDs[playerid][115], TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, gPTDs[playerid][115], true);
-    PlayerTextDrawSetSelectable(playerid, gPTDs[playerid][115], true);
+	PlayerTextDrawSetSelectable(playerid, gPTDs[playerid][115], true);
     PlayerTextDrawSetClick(playerid, gPTDs[playerid][115], "Inventory_Close", "i", false);
 
     /* ---------------------------------------------------------------- */
